@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja" data-worker="ai-worker.28729856f1d9.js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#244f41">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="王まで伏せて、動きから読み合うミニ将棋。縦6×横5、王1・金1・銀1・桂1・香1・歩5の新しい盤で遊べます。">
+<title>伏駒将棋 — 六段盤</title>
+<style>
+:root{color-scheme:light;--ink:#263a30;--muted:#637369;--green:#285f4c;--green-dark:#1c4939;--line:#d8ddcf;--paper:#fbfaf4;--wood:#ecd0a0;--wood-home:#e4bf88;--board-line:#987448;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:#f3f1e9;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}button,select,input{font:inherit}button,a,select{-webkit-tap-highlight-color:transparent}button,select{color:var(--ink);border:1px solid #c8d1c1;border-radius:9px;background:#fffefa;min-height:44px;padding:9px 12px}button{cursor:pointer;touch-action:manipulation;font-weight:600}button:disabled{opacity:.4;cursor:default}button:not(:disabled):active{transform:translateY(1px)}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #4c8d75;outline-offset:3px}button.primary,.linkButton{background:var(--green);color:#fff;border-color:var(--green)}button.primary:hover{background:var(--green-dark)}a{color:var(--green);text-underline-offset:3px}main{max-width:1020px;padding:25px 24px max(24px,env(safe-area-inset-bottom));margin:auto}.pageHeader{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--muted);margin-bottom:3px}h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:34px;letter-spacing:.13em;line-height:1.35;margin:0;font-weight:700}.edition{font:500 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;margin-left:13px;color:var(--green);display:inline-block;border-left:1px solid #bac7b5;padding-left:13px}.iconButton{background:transparent;font-size:14px;font-weight:500;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);align-items:start;gap:22px}.gameCard{padding:19px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:0 4px 16px #23391d06}.boardHeading{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);margin-bottom:10px}.status{background:#e5eddf;border:1px solid #d5e2cf;border-radius:9px;padding:11px 13px;font-weight:600;min-height:50px;line-height:1.5}.status.thinking{background:#f1ecd9;border-color:#e4dbbd}.status.ended{background:var(--green-dark);color:white;border-color:var(--green-dark)}.opponentLine,.playerLine{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;min-height:30px;color:var(--muted)}.opponentLine>span:first-child,.playerLine>span:first-child{display:flex;align-items:center;gap:5px}.sideMark{display:inline-block;width:10px;height:12px;background:var(--green);clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%)}.enemyMark{transform:rotate(180deg);background:#667b70}.board{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:5 / 6;border:2px solid var(--board-line);background:var(--board-line);gap:1px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}.board.rows5{aspect-ratio:1;grid-template-rows:repeat(5,minmax(0,1fr))}.sq{position:relative;border:0;border-radius:0;background:var(--wood);min-width:0;min-height:0;padding:3px;display:flex;align-items:center;justify-content:center;opacity:1!important;box-shadow:none;overflow:visible}.sq.home{background:var(--wood-home)}.sq:disabled{cursor:default}.sq.sel{background:#a4c3a8}.sq.legal:after{content:"";position:absolute;width:20%;height:20%;background:#2e6e56a6;border-radius:50%;pointer-events:none;z-index:2}.sq.legal.occupied:after{width:91%;height:91%;background:transparent;border:3px solid var(--green);border-radius:5px}.sq.last{box-shadow:inset 0 0 0 3px #a36f3999}.sq.setupCell:hover{background:#efd29f}.piece{position:relative;display:flex;align-items:center;justify-content:center;width:77%;height:86%;background:#fff2cd;color:#2a342c;clip-path:polygon(50% 0,93% 18%,100% 100%,0 100%,7% 18%);font:700 clamp(24px,5.7vw,36px)/1 "Hiragino Mincho ProN","Yu Mincho",serif;filter:drop-shadow(0 1px 1px #5b4c3326);padding-top:6%;pointer-events:none}.piece.enemy{transform:rotate(180deg);background:#d3dfd0;color:#375d49}.piece.promoted{color:#ad4333}.piece.hiddenPiece{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:27px;font-weight:600}.knownMark{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#376b57;z-index:2}.setupPanel{margin-top:7px}.palette,.handButtons{display:flex;gap:8px}.palette button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;min-height:49px}.palette .pieceName,.handButtons .pieceName{font:700 23px/1.2 "Hiragino Mincho ProN","Yu Mincho",serif}.palette .pieceCount{font-size:15px;color:var(--muted);font-weight:500}.chosen{background:#e0edda;border:2px solid var(--green);padding:7px 11px!important}.help{font-size:13px;line-height:1.65;color:var(--muted);margin:9px 0 12px}.setupActions{display:flex;gap:7px}.setupActions button{font-size:14px;padding:9px 10px}.setupActions .primary{flex:1}.handPanel{padding:10px 12px;background:#f1f1e4;border:1px solid #dedfcd;border-radius:10px;margin:9px 0 13px}.panelLabel{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;margin-bottom:7px}.panelLabel>span{font-size:12px;font-weight:400;color:var(--muted)}.handButtons button{display:flex;gap:10px;align-items:center;justify-content:center;flex:1;min-height:46px}.gameActions{display:flex;align-items:center;gap:8px;margin-top:15px;flex-wrap:wrap}.gameActions button{min-height:40px;font-size:13px;font-weight:500;padding:7px 10px}.saveStatus{margin-left:auto;font-size:12px;color:var(--muted)}.aiStats{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.sidePanel{display:flex;flex-direction:column;gap:15px}.card{padding:18px;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper)}h2{font-size:18px;line-height:1.4;margin:0}.sectionHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}.badge{font-size:12px;color:var(--muted);border-bottom:1px solid #d1d9c8;padding-bottom:2px}.settingsGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.settingsGrid label{display:flex;flex-direction:column;position:relative;font-size:14px;font-weight:500;gap:5px}.settingsGrid small{position:absolute;right:0;top:2px;font-size:12px;color:var(--muted);font-weight:400}.settingsGrid select{width:100%;font-size:16px;min-height:45px;padding:8px 10px;background:#fffefa}.settingsGrid select:disabled{opacity:.65}.toggleList{display:grid;gap:12px;margin:18px 0 15px}.toggleList label{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}.toggleList input{accent-color:var(--green);width:20px;height:20px;flex-shrink:0;margin:0}.toggleList span{display:flex;flex-direction:column;line-height:1.5}.toggleList small{font-size:12px;color:var(--muted);margin-top:1px}.toggleList input:disabled+span{opacity:.7}.ruleSummary{font-size:12px;border-top:1px solid #e1e3d7;padding-top:12px;margin:0;color:var(--green)}#settingsHint{margin-bottom:0}.captureRows{font-size:13px;margin-top:12px}.captureRows>div{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:5px 0}.captureRows span{color:var(--muted);white-space:nowrap}.captureRows b{font-weight:500;text-align:right}details{font-size:14px}details p{font-size:14px;line-height:1.8}summary{cursor:pointer;min-height:43px;padding:9px 0;font-weight:600;list-style-position:outside;margin-left:15px}summary::marker{color:var(--green)}.records details{border-top:1px solid #e1e3d7;margin-top:12px}.records summary span{float:right;color:var(--muted);font-size:12px;font-weight:400}.log{height:190px;overflow:auto;background:#f2f2e9;border-radius:8px;padding:9px 10px;font-size:13px;overscroll-behavior:contain}.log>div{padding:3px 0;border-bottom:1px solid #dde2d5}.guide{padding-top:7px;padding-bottom:7px}.guide details+details{border-top:1px solid #e1e3d7}.guide p{margin:10px 0 15px}.moveGuide{background:#eff1e5;border-radius:9px;padding:8px 12px}.moveGuide>div{display:flex;gap:15px;align-items:center;padding:6px 0}.moveGuide b{min-width:48px;font-family:"Hiragino Mincho ProN",serif;font-size:18px}.moveGuide span{font-size:13px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid #dddace}.notice{margin-bottom:16px;padding:16px;border:1px solid #c4d4bd;border-radius:12px;background:#e8efdf;font-size:15px}.notice p{margin:7px 0 12px}.notice.subtle{font-size:13px;padding:10px 14px}.linkButton{display:inline-block;padding:9px 13px;text-decoration:none;border-radius:8px;font-weight:600;min-height:44px}.notice[hidden],[hidden]{display:none!important}dialog{border:1px solid #c9d3c3;border-radius:17px;background:var(--paper);color:var(--ink);padding:24px;max-width:380px;width:calc(100% - 32px)}dialog::backdrop{background:#15291f66;backdrop-filter:blur(3px)}dialog p{font-size:15px;margin:15px 0 20px}.dialogActions{display:flex;justify-content:flex-end;gap:9px}#settings{scroll-margin-top:14px}.thinking #board{cursor:wait}
+@media(min-width:780px){.gameCard{position:sticky;top:18px}.iconButton{display:none}}
+@media(max-width:779px){main{padding:16px 12px max(20px,env(safe-area-inset-bottom))}.pageHeader{margin-bottom:13px;padding:0 3px}.layout{grid-template-columns:1fr;gap:16px}.gameCard{max-width:500px;margin:0 auto;width:100%;padding:12px}.sidePanel{width:100%;max-width:500px;margin:0 auto}.card{padding:16px}.guide{padding-top:6px;padding-bottom:6px}h1{font-size:29px}.eyebrow{font-size:12px}.edition{font-size:13px;margin-left:10px;padding-left:10px}.boardHeading{font-size:13px;margin-bottom:7px}.status{min-height:46px;font-size:15px;padding:10px 11px}.opponentLine,.playerLine{min-height:28px}.gameActions{margin-top:12px}.aiStats{margin-top:7px}.board{max-height:none}.piece{font-size:clamp(25px,7.7vw,36px)}.piece.hiddenPiece{font-size:clamp(23px,7vw,31px)}}
+@media(prefers-reduced-motion:no-preference){.sq,.piece{transition:background-color .14s}.status.thinking:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#8c7740;margin-right:8px;vertical-align:2px;animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}}
+
+/* Four setup types and three hand types remain comfortably tappable on phones. */
+.palette{gap:6px}.palette button{gap:5px;padding:8px 5px}.palette .pieceCount{font-size:14px}.handButtons{gap:6px}.handButtons button{gap:6px;padding:8px 7px}
+
+.scoutStatus{margin:7px 0 0;padding:8px 10px;background:#e5eddf;border-radius:8px;color:var(--green-dark);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+
+.palette.rangePalette,.handButtons.rangeHand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.boardHeading #turnCount{flex-shrink:0}.rangePalette button,.rangeHand button{min-width:0}
+
+.piece.longName{font-size:clamp(14px,4.2vw,25px);letter-spacing:-.08em;white-space:nowrap}.promotionActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.promotionActions button{min-height:48px}.promotionCancel{grid-column:1/-1;background:transparent;border:0;color:var(--muted)}
+
+.status.checkWarning{background:#fce8dc;border:1px solid #b73b2b;color:#9b2920;font-weight:700}.sq.checkedKing::before{content:"";position:absolute;inset:2px;border:3px solid #b73b2b;border-radius:4px;pointer-events:none;z-index:2}.sq.checkedKing{background:#f7c4ae}
+
+</style>
+</head>
+<body>
+<main>
+<header class="pageHeader">
+  <div><div class="eyebrow">正体を隠して、先を読む。</div><h1>伏駒将棋<span class="edition">王手通知 · V12</span></h1></div>
+  <button id="settingsJump" class="iconButton" type="button" aria-label="対局設定へ移動">設定<span aria-hidden="true"> ↓</span></button>
+</header>
+<div id="startupNotice" class="notice" role="status">
+  <strong>盤面を準備しています。</strong>
+  <p>マスをタップしても反応しない場合は、下のブラウザ版をSafariで開いてください。HTMLのプレビューではゲームが動かない場合があります。</p>
+  <a class="linkButton" href="https://tkuwa-culture.github.io/fusegoma/" target="_blank" rel="noopener">ブラウザ版を開く ↗</a>
+</div>
+<noscript><p class="notice">この表示ではJavaScriptが使えません。上の「ブラウザ版を開く」からお進みください。</p></noscript>
+<div id="saveNotice" class="notice subtle" hidden></div>
+<div class="layout">
+<section class="gameCard" aria-label="対局盤">
+  <div class="boardHeading"><span id="boardSummary">縦6 × 横5 · 王1 金1 銀1 桂1 香1 歩5</span><span id="turnCount">配置中</span></div>
+  <div id="status" class="status" role="status" aria-live="polite">下2段に自分の駒を配置します</div>
+  <div class="opponentLine"><span><i class="sideMark enemyMark" aria-hidden="true"></i>相手</span><span id="aiHand">王も伏せ駒</span></div>
+  <div id="board" class="board rows6" role="group" aria-label="将棋盤 縦6段 横5列"><button type="button" class="sq home" aria-label="A1" disabled></button><button type="button" class="sq home" aria-label="B1" disabled></button><button type="button" class="sq home" aria-label="C1" disabled></button><button type="button" class="sq home" aria-label="D1" disabled></button><button type="button" class="sq home" aria-label="E1" disabled></button><button type="button" class="sq home" aria-label="A2" disabled></button><button type="button" class="sq home" aria-label="B2" disabled></button><button type="button" class="sq home" aria-label="C2" disabled></button><button type="button" class="sq home" aria-label="D2" disabled></button><button type="button" class="sq home" aria-label="E2" disabled></button><button type="button" class="sq" aria-label="A3" disabled></button><button type="button" class="sq" aria-label="B3" disabled></button><button type="button" class="sq" aria-label="C3" disabled></button><button type="button" class="sq" aria-label="D3" disabled></button><button type="button" class="sq" aria-label="E3" disabled></button><button type="button" class="sq" aria-label="A4" disabled></button><button type="button" class="sq" aria-label="B4" disabled></button><button type="button" class="sq" aria-label="C4" disabled></button><button type="button" class="sq" aria-label="D4" disabled></button><button type="button" class="sq" aria-label="E4" disabled></button><button type="button" class="sq home" aria-label="A5" disabled></button><button type="button" class="sq home" aria-label="B5" disabled></button><button type="button" class="sq home" aria-label="C5" disabled></button><button type="button" class="sq home" aria-label="D5" disabled></button><button type="button" class="sq home" aria-label="E5" disabled></button><button type="button" class="sq home" aria-label="A6" disabled></button><button type="button" class="sq home" aria-label="B6" disabled></button><button type="button" class="sq home" aria-label="C6" disabled></button><button type="button" class="sq home" aria-label="D6" disabled></button><button type="button" class="sq home" aria-label="E6" disabled></button></div>
+  <div class="playerLine"><span><i class="sideMark" aria-hidden="true"></i>あなた</span><span id="selectionHint">下2段が配置エリアです</span></div>
+  <div id="setup" class="setupPanel">
+    <div id="palette" class="palette" role="group" aria-label="配置する駒"></div>
+    <p class="help">駒を選び、下2段をタップ。置いた駒はもう一度タップで戻せます。</p>
+    <div class="setupActions"><button id="randomSetup" type="button">おまかせ配置</button><button id="clearSetup" type="button">消す</button><button class="primary" id="start" type="button" disabled>対局開始</button></div>
+  </div>
+  <div id="handPanel" class="handPanel" hidden>
+    <div class="panelLabel">あなたの持ち駒 <span id="handHint">選んで空きマスに打つ</span></div>
+    <div id="handButtons" class="handButtons"></div>
+  </div>
+  <div class="gameActions"><button id="newGame" type="button">新しい対局</button><button id="retryAI" type="button" hidden>AIの思考を再開</button><button id="reveal" type="button" hidden>全駒を確認</button><span id="autosaveStatus" class="saveStatus">自動保存</span></div>
+  <p id="aiStats" class="aiStats" aria-live="polite"></p>
+  <p id="scoutStatus" class="scoutStatus" role="status" hidden></p>
+</section>
+<aside class="sidePanel">
+<section id="settings" class="card" tabindex="-1">
+  <div class="sectionHeading"><h2>対局設定</h2><span class="badge" id="settingsBadge">次の一局をつくる</span></div>
+  <div class="settingsGrid">
+    <label>盤の大きさ<select id="rows"><option value="6" selected>縦6 × 横5</option><option value="5">5 × 5</option></select></label>
+    <label>歩の枚数<small>各プレイヤー</small><select id="pawnCount"><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option><option value="5" selected>5枚</option></select></label>
+    <label>AIの強さ<select id="level"><option value="1">初級</option><option value="2">上級</option><option value="3" selected>最強</option></select></label>
+    <label>あなたの手番<select id="first"><option value="0">先手</option><option value="1">後手</option><option value="r">ランダム</option></select></label>
+  </div>
+  <div class="toggleList">
+    <label><input id="scout" type="checkbox"><span>偵察（任意）<small>移動・駒打ちのあと、周囲8マスの敵駒を発見</small></span></label>
+    <label><input id="reuse" type="checkbox" checked><span>持ち駒を使う<small>取った金・銀・桂・香・歩を盤に打てます</small></span></label>
+    <label><input id="promotion" type="checkbox" checked><span><span id="promotionLabel">成りを使う</span><small id="promotionHelp">歩・銀・桂・香は敵陣2段で成り／不成を選択</small></span></label>
+    <label><input id="try" type="checkbox" checked><span>王の敵陣到達でも勝ち<small>最奥に入り、相手の次の一手を生き延びる</small></span></label>
+  </div>
+  <p id="ruleSummary" class="ruleSummary">持ち駒 ON ／ 成り ON ／ 偵察 OFF</p>
+  <p id="settingsHint" class="help">王・金・銀・桂・香が各1枚。対局中は設定を固定します。</p>
+</section>
+<section class="card records">
+  <h2>対局の記録</h2>
+  <div class="captureRows"><div><span>あなたの捕獲</span><b id="humanCaps">なし</b></div><div><span>AIの捕獲</span><b id="aiCaps">なし</b></div></div>
+  <details id="recordDetails"><summary>棋譜 <span id="logCount">0手</span></summary><div id="log" class="log">まだ対局していません</div></details>
+</section>
+<section class="card guide">
+  <details><summary>遊び方と駒の動き</summary>
+    <p>自分の駒を下2段に自由に配置し、「対局開始」を押します。対局中は自分の駒をタップすると、動かせるマスに印がつきます。</p>
+    <div class="moveGuide"><div><b>王</b><span>周囲8方向へ1マス</span></div><div><b>金・成駒</b><span>前3方向・左右・真後ろへ1マス<br>斜め後ろには進めません</span></div><div><b>銀</b><span>前3方向と斜め後ろへ1マス<br>横・真後ろには進めません</span></div><div><b>桂</b><span>前へ2段、左右どちらかへ1列。途中の駒を飛び越える</span></div><div><b>香</b><span>真前へ何マスでも。途中の駒は飛び越えられない</span></div><div><b>歩</b><span>真前へ1マス</span></div></div>
+    <p>相手の駒は王も含めて伏せてあります。動きや捕獲から種類が一つに確定すると、その駒が見えるようになります。自分の駒が相手に確定しているときは、小さな丸印がつきます。</p>
+    <p><strong>王を取ると勝ち。</strong>自分の手番に王が狙われていたら「王手！」と知らせ、王のマスを強調します。相手の王の場所や攻撃している駒は公開されません。王手・詰みの制約はなく、自分の王が取られる場所にも動かせます。敵陣到達ONでは、王が最奥段に到達すると公開され、相手の次の一手を生き延びれば勝ちです。その一手で別の王を取った場合は、捕獲した側が勝ちます。</p>
+    <p>合法手がなくなった側は負け。同じ盤面・持ち駒・手番・到達状態が4回、または100手で引き分けです。</p>
+  </details>
+  <details><summary>持ち駒と成り</summary>
+    <p>持ち駒ONでは、取った金・銀・桂・香・歩を自分の駒として1手で打てます。取った成駒は元の種類に戻ります（と→歩、成銀→銀、成桂→桂、成香→香）。<strong>金・銀は全空きマス、歩・香は敵陣最奥段を除く空きマス、桂は敵陣2段を除く空きマス</strong>に打てます。二歩・打ち歩詰めの制限はありません。</p>
+    <p>新ルールでは、歩・銀・桂・香が敵陣2段に入る、そこを動く、またはそこから出るときに「成る／成らない」を選択できます。成駒はすべて金と同じ動きです。駒打ちでは成りません。桂・香・歩は進めない段でも不成を選べますが、その駒は動けなくなります。</p>
+    <p>打った駒の種類と成りは相手に通知しません。捕獲された種類と王の最奥到達は公開します。成りOFFでは、桂・香・歩は最奥付近で動けなくなります。</p>
+  </details>
+  <details><summary>偵察と情報戦</summary>
+    <p>新しい対局の標準設定では偵察OFFです。偵察ONでは、駒を動かすか打った直後に、移動先の周囲8マス（斜めを含む）にいる敵駒の正体が判明します。王も対象です。情報を得るのは行動した側だけで、移動・駒打ちをした駒の正体は自動では公開されません。</p>
+    <p>判明した駒は離れても表示され、AIにも判明した自分の駒には丸印がつきます。捕獲された駒は従来どおり種類が分かります。取り直した駒を打つと新しい伏せ駒になりますが、推理で確定することがあります。</p>
+  </details>
+  <details><summary>AIと読み合い</summary>
+    <p>AIもあなたの伏せ駒の正体は見られません。合法な動き・捕獲された種類・王の到達から候補を絞り、複数の配置を想定して先を読みます。最強では王を取られる危険と駒の交換を重視し、複数の正体に共通して成り立つ手も検討します。動きによる推理も使います。</p>
+    <p>思考時間の目安は初級0.4秒、上級2.3秒、最強11秒です。端末や局面によって前後します。「最強」はこのゲーム内で最も長く考える設定で、最適な戦略を保証するものではありません。</p>
+  </details>
+  <details><summary>iPhoneで開くには</summary>
+    <p>HTMLプレビューで反応しない場合は、<a href="https://tkuwa-culture.github.io/fusegoma/" target="_blank" rel="noopener">ブラウザ版</a>をSafariで開いてください。対局は同じブラウザ内に自動保存されます。別の端末・ブラウザには引き継がれません。</p>
+    <p>HTMLファイルにはゲーム本体がすべて入っています。ファイルを実行できるブラウザで開くと、通信なしでも遊べます。</p>
+  </details>
+</section>
+</aside>
+</div>
+<footer><span>伏駒将棋 Ver.12<br>企画・ゲームデザイン：TKuwa-culture<br>開発：生成AIによる支援</span><a href="https://tkuwa-culture.github.io/fusegoma/fusegoma_shogi_v12.html" download="fusegoma_shogi_v12.html">HTMLを保存</a></footer>
+<dialog id="newGameDialog"><h2>新しい対局にしますか？</h2><p>進行中の対局は終了し、配置からやり直します。</p><div class="dialogActions"><button id="cancelNew" type="button">続ける</button><button id="confirmNew" class="primary" type="button">新しい対局</button></div></dialog>
+<dialog id="promotionDialog" aria-labelledby="promotionQuestion"><h2 id="promotionQuestion">成りますか？</h2><p>成駒になると金と同じ動きになります。</p><div class="promotionActions"><button id="promoteYes" type="button" class="primary">成る</button><button id="promoteNo" type="button">成らない</button><button id="promoteCancel" type="button" class="promotionCancel">移動を取り消す</button></div></dialog>
+<script src="./core.114d65f5fc41.js" defer></script>
+<script src="./engine.65c32209d3aa.js" defer></script>
+<script src="./app.31b4b1b143fc.js" defer></script>
+</main>
+</body>
+</html>
