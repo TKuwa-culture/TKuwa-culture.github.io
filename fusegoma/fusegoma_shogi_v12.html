@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="ja" data-standalone="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#244f41">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="王まで伏せて、動きから読み合うミニ将棋。縦6×横5、王1・金1・銀1・桂1・香1・歩5の新しい盤で遊べます。">
+<title>伏駒将棋 — 六段盤</title>
+<style>
+:root{color-scheme:light;--ink:#263a30;--muted:#637369;--green:#285f4c;--green-dark:#1c4939;--line:#d8ddcf;--paper:#fbfaf4;--wood:#ecd0a0;--wood-home:#e4bf88;--board-line:#987448;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:#f3f1e9;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}button,select,input{font:inherit}button,a,select{-webkit-tap-highlight-color:transparent}button,select{color:var(--ink);border:1px solid #c8d1c1;border-radius:9px;background:#fffefa;min-height:44px;padding:9px 12px}button{cursor:pointer;touch-action:manipulation;font-weight:600}button:disabled{opacity:.4;cursor:default}button:not(:disabled):active{transform:translateY(1px)}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #4c8d75;outline-offset:3px}button.primary,.linkButton{background:var(--green);color:#fff;border-color:var(--green)}button.primary:hover{background:var(--green-dark)}a{color:var(--green);text-underline-offset:3px}main{max-width:1020px;padding:25px 24px max(24px,env(safe-area-inset-bottom));margin:auto}.pageHeader{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.eyebrow{font-size:13px;letter-spacing:.12em;color:var(--muted);margin-bottom:3px}h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:34px;letter-spacing:.13em;line-height:1.35;margin:0;font-weight:700}.edition{font:500 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;margin-left:13px;color:var(--green);display:inline-block;border-left:1px solid #bac7b5;padding-left:13px}.iconButton{background:transparent;font-size:14px;font-weight:500;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);align-items:start;gap:22px}.gameCard{padding:19px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:0 4px 16px #23391d06}.boardHeading{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);margin-bottom:10px}.status{background:#e5eddf;border:1px solid #d5e2cf;border-radius:9px;padding:11px 13px;font-weight:600;min-height:50px;line-height:1.5}.status.thinking{background:#f1ecd9;border-color:#e4dbbd}.status.ended{background:var(--green-dark);color:white;border-color:var(--green-dark)}.opponentLine,.playerLine{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;min-height:30px;color:var(--muted)}.opponentLine>span:first-child,.playerLine>span:first-child{display:flex;align-items:center;gap:5px}.sideMark{display:inline-block;width:10px;height:12px;background:var(--green);clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%)}.enemyMark{transform:rotate(180deg);background:#667b70}.board{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:5 / 6;border:2px solid var(--board-line);background:var(--board-line);gap:1px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}.board.rows5{aspect-ratio:1;grid-template-rows:repeat(5,minmax(0,1fr))}.sq{position:relative;border:0;border-radius:0;background:var(--wood);min-width:0;min-height:0;padding:3px;display:flex;align-items:center;justify-content:center;opacity:1!important;box-shadow:none;overflow:visible}.sq.home{background:var(--wood-home)}.sq:disabled{cursor:default}.sq.sel{background:#a4c3a8}.sq.legal:after{content:"";position:absolute;width:20%;height:20%;background:#2e6e56a6;border-radius:50%;pointer-events:none;z-index:2}.sq.legal.occupied:after{width:91%;height:91%;background:transparent;border:3px solid var(--green);border-radius:5px}.sq.last{box-shadow:inset 0 0 0 3px #a36f3999}.sq.setupCell:hover{background:#efd29f}.piece{position:relative;display:flex;align-items:center;justify-content:center;width:77%;height:86%;background:#fff2cd;color:#2a342c;clip-path:polygon(50% 0,93% 18%,100% 100%,0 100%,7% 18%);font:700 clamp(24px,5.7vw,36px)/1 "Hiragino Mincho ProN","Yu Mincho",serif;filter:drop-shadow(0 1px 1px #5b4c3326);padding-top:6%;pointer-events:none}.piece.enemy{transform:rotate(180deg);background:#d3dfd0;color:#375d49}.piece.promoted{color:#ad4333}.piece.hiddenPiece{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:27px;font-weight:600}.knownMark{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#376b57;z-index:2}.setupPanel{margin-top:7px}.palette,.handButtons{display:flex;gap:8px}.palette button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;min-height:49px}.palette .pieceName,.handButtons .pieceName{font:700 23px/1.2 "Hiragino Mincho ProN","Yu Mincho",serif}.palette .pieceCount{font-size:15px;color:var(--muted);font-weight:500}.chosen{background:#e0edda;border:2px solid var(--green);padding:7px 11px!important}.help{font-size:13px;line-height:1.65;color:var(--muted);margin:9px 0 12px}.setupActions{display:flex;gap:7px}.setupActions button{font-size:14px;padding:9px 10px}.setupActions .primary{flex:1}.handPanel{padding:10px 12px;background:#f1f1e4;border:1px solid #dedfcd;border-radius:10px;margin:9px 0 13px}.panelLabel{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;margin-bottom:7px}.panelLabel>span{font-size:12px;font-weight:400;color:var(--muted)}.handButtons button{display:flex;gap:10px;align-items:center;justify-content:center;flex:1;min-height:46px}.gameActions{display:flex;align-items:center;gap:8px;margin-top:15px;flex-wrap:wrap}.gameActions button{min-height:40px;font-size:13px;font-weight:500;padding:7px 10px}.saveStatus{margin-left:auto;font-size:12px;color:var(--muted)}.aiStats{min-height:18px;margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.sidePanel{display:flex;flex-direction:column;gap:15px}.card{padding:18px;border-radius:var(--radius);border:1px solid var(--line);background:var(--paper)}h2{font-size:18px;line-height:1.4;margin:0}.sectionHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}.badge{font-size:12px;color:var(--muted);border-bottom:1px solid #d1d9c8;padding-bottom:2px}.settingsGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.settingsGrid label{display:flex;flex-direction:column;position:relative;font-size:14px;font-weight:500;gap:5px}.settingsGrid small{position:absolute;right:0;top:2px;font-size:12px;color:var(--muted);font-weight:400}.settingsGrid select{width:100%;font-size:16px;min-height:45px;padding:8px 10px;background:#fffefa}.settingsGrid select:disabled{opacity:.65}.toggleList{display:grid;gap:12px;margin:18px 0 15px}.toggleList label{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}.toggleList input{accent-color:var(--green);width:20px;height:20px;flex-shrink:0;margin:0}.toggleList span{display:flex;flex-direction:column;line-height:1.5}.toggleList small{font-size:12px;color:var(--muted);margin-top:1px}.toggleList input:disabled+span{opacity:.7}.ruleSummary{font-size:12px;border-top:1px solid #e1e3d7;padding-top:12px;margin:0;color:var(--green)}#settingsHint{margin-bottom:0}.captureRows{font-size:13px;margin-top:12px}.captureRows>div{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:5px 0}.captureRows span{color:var(--muted);white-space:nowrap}.captureRows b{font-weight:500;text-align:right}details{font-size:14px}details p{font-size:14px;line-height:1.8}summary{cursor:pointer;min-height:43px;padding:9px 0;font-weight:600;list-style-position:outside;margin-left:15px}summary::marker{color:var(--green)}.records details{border-top:1px solid #e1e3d7;margin-top:12px}.records summary span{float:right;color:var(--muted);font-size:12px;font-weight:400}.log{height:190px;overflow:auto;background:#f2f2e9;border-radius:8px;padding:9px 10px;font-size:13px;overscroll-behavior:contain}.log>div{padding:3px 0;border-bottom:1px solid #dde2d5}.guide{padding-top:7px;padding-bottom:7px}.guide details+details{border-top:1px solid #e1e3d7}.guide p{margin:10px 0 15px}.moveGuide{background:#eff1e5;border-radius:9px;padding:8px 12px}.moveGuide>div{display:flex;gap:15px;align-items:center;padding:6px 0}.moveGuide b{min-width:48px;font-family:"Hiragino Mincho ProN",serif;font-size:18px}.moveGuide span{font-size:13px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid #dddace}.notice{margin-bottom:16px;padding:16px;border:1px solid #c4d4bd;border-radius:12px;background:#e8efdf;font-size:15px}.notice p{margin:7px 0 12px}.notice.subtle{font-size:13px;padding:10px 14px}.linkButton{display:inline-block;padding:9px 13px;text-decoration:none;border-radius:8px;font-weight:600;min-height:44px}.notice[hidden],[hidden]{display:none!important}dialog{border:1px solid #c9d3c3;border-radius:17px;background:var(--paper);color:var(--ink);padding:24px;max-width:380px;width:calc(100% - 32px)}dialog::backdrop{background:#15291f66;backdrop-filter:blur(3px)}dialog p{font-size:15px;margin:15px 0 20px}.dialogActions{display:flex;justify-content:flex-end;gap:9px}#settings{scroll-margin-top:14px}.thinking #board{cursor:wait}
+@media(min-width:780px){.gameCard{position:sticky;top:18px}.iconButton{display:none}}
+@media(max-width:779px){main{padding:16px 12px max(20px,env(safe-area-inset-bottom))}.pageHeader{margin-bottom:13px;padding:0 3px}.layout{grid-template-columns:1fr;gap:16px}.gameCard{max-width:500px;margin:0 auto;width:100%;padding:12px}.sidePanel{width:100%;max-width:500px;margin:0 auto}.card{padding:16px}.guide{padding-top:6px;padding-bottom:6px}h1{font-size:29px}.eyebrow{font-size:12px}.edition{font-size:13px;margin-left:10px;padding-left:10px}.boardHeading{font-size:13px;margin-bottom:7px}.status{min-height:46px;font-size:15px;padding:10px 11px}.opponentLine,.playerLine{min-height:28px}.gameActions{margin-top:12px}.aiStats{margin-top:7px}.board{max-height:none}.piece{font-size:clamp(25px,7.7vw,36px)}.piece.hiddenPiece{font-size:clamp(23px,7vw,31px)}}
+@media(prefers-reduced-motion:no-preference){.sq,.piece{transition:background-color .14s}.status.thinking:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#8c7740;margin-right:8px;vertical-align:2px;animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}}
+
+/* Four setup types and three hand types remain comfortably tappable on phones. */
+.palette{gap:6px}.palette button{gap:5px;padding:8px 5px}.palette .pieceCount{font-size:14px}.handButtons{gap:6px}.handButtons button{gap:6px;padding:8px 7px}
+
+.scoutStatus{margin:7px 0 0;padding:8px 10px;background:#e5eddf;border-radius:8px;color:var(--green-dark);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+
+.palette.rangePalette,.handButtons.rangeHand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.boardHeading #turnCount{flex-shrink:0}.rangePalette button,.rangeHand button{min-width:0}
+
+.piece.longName{font-size:clamp(14px,4.2vw,25px);letter-spacing:-.08em;white-space:nowrap}.promotionActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.promotionActions button{min-height:48px}.promotionCancel{grid-column:1/-1;background:transparent;border:0;color:var(--muted)}
+
+.status.checkWarning{background:#fce8dc;border:1px solid #b73b2b;color:#9b2920;font-weight:700}.sq.checkedKing::before{content:"";position:absolute;inset:2px;border:3px solid #b73b2b;border-radius:4px;pointer-events:none;z-index:2}.sq.checkedKing{background:#f7c4ae}
+
+</style>
+</head>
+<body>
+<main>
+<header class="pageHeader">
+  <div><div class="eyebrow">正体を隠して、先を読む。</div><h1>伏駒将棋<span class="edition">王手通知 · V12</span></h1></div>
+  <button id="settingsJump" class="iconButton" type="button" aria-label="対局設定へ移動">設定<span aria-hidden="true"> ↓</span></button>
+</header>
+<div id="startupNotice" class="notice" role="status">
+  <strong>盤面を準備しています。</strong>
+  <p>マスをタップしても反応しない場合は、下のブラウザ版をSafariで開いてください。HTMLのプレビューではゲームが動かない場合があります。</p>
+  <a class="linkButton" href="https://tkuwa-culture.github.io/fusegoma/" target="_blank" rel="noopener">ブラウザ版を開く ↗</a>
+</div>
+<noscript><p class="notice">この表示ではJavaScriptが使えません。上の「ブラウザ版を開く」からお進みください。</p></noscript>
+<div id="saveNotice" class="notice subtle" hidden></div>
+<div class="layout">
+<section class="gameCard" aria-label="対局盤">
+  <div class="boardHeading"><span id="boardSummary">縦6 × 横5 · 王1 金1 銀1 桂1 香1 歩5</span><span id="turnCount">配置中</span></div>
+  <div id="status" class="status" role="status" aria-live="polite">下2段に自分の駒を配置します</div>
+  <div class="opponentLine"><span><i class="sideMark enemyMark" aria-hidden="true"></i>相手</span><span id="aiHand">王も伏せ駒</span></div>
+  <div id="board" class="board rows6" role="group" aria-label="将棋盤 縦6段 横5列"><button type="button" class="sq home" aria-label="A1" disabled></button><button type="button" class="sq home" aria-label="B1" disabled></button><button type="button" class="sq home" aria-label="C1" disabled></button><button type="button" class="sq home" aria-label="D1" disabled></button><button type="button" class="sq home" aria-label="E1" disabled></button><button type="button" class="sq home" aria-label="A2" disabled></button><button type="button" class="sq home" aria-label="B2" disabled></button><button type="button" class="sq home" aria-label="C2" disabled></button><button type="button" class="sq home" aria-label="D2" disabled></button><button type="button" class="sq home" aria-label="E2" disabled></button><button type="button" class="sq" aria-label="A3" disabled></button><button type="button" class="sq" aria-label="B3" disabled></button><button type="button" class="sq" aria-label="C3" disabled></button><button type="button" class="sq" aria-label="D3" disabled></button><button type="button" class="sq" aria-label="E3" disabled></button><button type="button" class="sq" aria-label="A4" disabled></button><button type="button" class="sq" aria-label="B4" disabled></button><button type="button" class="sq" aria-label="C4" disabled></button><button type="button" class="sq" aria-label="D4" disabled></button><button type="button" class="sq" aria-label="E4" disabled></button><button type="button" class="sq home" aria-label="A5" disabled></button><button type="button" class="sq home" aria-label="B5" disabled></button><button type="button" class="sq home" aria-label="C5" disabled></button><button type="button" class="sq home" aria-label="D5" disabled></button><button type="button" class="sq home" aria-label="E5" disabled></button><button type="button" class="sq home" aria-label="A6" disabled></button><button type="button" class="sq home" aria-label="B6" disabled></button><button type="button" class="sq home" aria-label="C6" disabled></button><button type="button" class="sq home" aria-label="D6" disabled></button><button type="button" class="sq home" aria-label="E6" disabled></button></div>
+  <div class="playerLine"><span><i class="sideMark" aria-hidden="true"></i>あなた</span><span id="selectionHint">下2段が配置エリアです</span></div>
+  <div id="setup" class="setupPanel">
+    <div id="palette" class="palette" role="group" aria-label="配置する駒"></div>
+    <p class="help">駒を選び、下2段をタップ。置いた駒はもう一度タップで戻せます。</p>
+    <div class="setupActions"><button id="randomSetup" type="button">おまかせ配置</button><button id="clearSetup" type="button">消す</button><button class="primary" id="start" type="button" disabled>対局開始</button></div>
+  </div>
+  <div id="handPanel" class="handPanel" hidden>
+    <div class="panelLabel">あなたの持ち駒 <span id="handHint">選んで空きマスに打つ</span></div>
+    <div id="handButtons" class="handButtons"></div>
+  </div>
+  <div class="gameActions"><button id="newGame" type="button">新しい対局</button><button id="retryAI" type="button" hidden>AIの思考を再開</button><button id="reveal" type="button" hidden>全駒を確認</button><span id="autosaveStatus" class="saveStatus">自動保存</span></div>
+  <p id="aiStats" class="aiStats" aria-live="polite"></p>
+  <p id="scoutStatus" class="scoutStatus" role="status" hidden></p>
+</section>
+<aside class="sidePanel">
+<section id="settings" class="card" tabindex="-1">
+  <div class="sectionHeading"><h2>対局設定</h2><span class="badge" id="settingsBadge">次の一局をつくる</span></div>
+  <div class="settingsGrid">
+    <label>盤の大きさ<select id="rows"><option value="6" selected>縦6 × 横5</option><option value="5">5 × 5</option></select></label>
+    <label>歩の枚数<small>各プレイヤー</small><select id="pawnCount"><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option><option value="5" selected>5枚</option></select></label>
+    <label>AIの強さ<select id="level"><option value="1">初級</option><option value="2">上級</option><option value="3" selected>最強</option></select></label>
+    <label>あなたの手番<select id="first"><option value="0">先手</option><option value="1">後手</option><option value="r">ランダム</option></select></label>
+  </div>
+  <div class="toggleList">
+    <label><input id="scout" type="checkbox"><span>偵察（任意）<small>移動・駒打ちのあと、周囲8マスの敵駒を発見</small></span></label>
+    <label><input id="reuse" type="checkbox" checked><span>持ち駒を使う<small>取った金・銀・桂・香・歩を盤に打てます</small></span></label>
+    <label><input id="promotion" type="checkbox" checked><span><span id="promotionLabel">成りを使う</span><small id="promotionHelp">歩・銀・桂・香は敵陣2段で成り／不成を選択</small></span></label>
+    <label><input id="try" type="checkbox" checked><span>王の敵陣到達でも勝ち<small>最奥に入り、相手の次の一手を生き延びる</small></span></label>
+  </div>
+  <p id="ruleSummary" class="ruleSummary">持ち駒 ON ／ 成り ON ／ 偵察 OFF</p>
+  <p id="settingsHint" class="help">王・金・銀・桂・香が各1枚。対局中は設定を固定します。</p>
+</section>
+<section class="card records">
+  <h2>対局の記録</h2>
+  <div class="captureRows"><div><span>あなたの捕獲</span><b id="humanCaps">なし</b></div><div><span>AIの捕獲</span><b id="aiCaps">なし</b></div></div>
+  <details id="recordDetails"><summary>棋譜 <span id="logCount">0手</span></summary><div id="log" class="log">まだ対局していません</div></details>
+</section>
+<section class="card guide">
+  <details><summary>遊び方と駒の動き</summary>
+    <p>自分の駒を下2段に自由に配置し、「対局開始」を押します。対局中は自分の駒をタップすると、動かせるマスに印がつきます。</p>
+    <div class="moveGuide"><div><b>王</b><span>周囲8方向へ1マス</span></div><div><b>金・成駒</b><span>前3方向・左右・真後ろへ1マス<br>斜め後ろには進めません</span></div><div><b>銀</b><span>前3方向と斜め後ろへ1マス<br>横・真後ろには進めません</span></div><div><b>桂</b><span>前へ2段、左右どちらかへ1列。途中の駒を飛び越える</span></div><div><b>香</b><span>真前へ何マスでも。途中の駒は飛び越えられない</span></div><div><b>歩</b><span>真前へ1マス</span></div></div>
+    <p>相手の駒は王も含めて伏せてあります。動きや捕獲から種類が一つに確定すると、その駒が見えるようになります。自分の駒が相手に確定しているときは、小さな丸印がつきます。</p>
+    <p><strong>王を取ると勝ち。</strong>自分の手番に王が狙われていたら「王手！」と知らせ、王のマスを強調します。相手の王の場所や攻撃している駒は公開されません。王手・詰みの制約はなく、自分の王が取られる場所にも動かせます。敵陣到達ONでは、王が最奥段に到達すると公開され、相手の次の一手を生き延びれば勝ちです。その一手で別の王を取った場合は、捕獲した側が勝ちます。</p>
+    <p>合法手がなくなった側は負け。同じ盤面・持ち駒・手番・到達状態が4回、または100手で引き分けです。</p>
+  </details>
+  <details><summary>持ち駒と成り</summary>
+    <p>持ち駒ONでは、取った金・銀・桂・香・歩を自分の駒として1手で打てます。取った成駒は元の種類に戻ります（と→歩、成銀→銀、成桂→桂、成香→香）。<strong>金・銀は全空きマス、歩・香は敵陣最奥段を除く空きマス、桂は敵陣2段を除く空きマス</strong>に打てます。二歩・打ち歩詰めの制限はありません。</p>
+    <p>新ルールでは、歩・銀・桂・香が敵陣2段に入る、そこを動く、またはそこから出るときに「成る／成らない」を選択できます。成駒はすべて金と同じ動きです。駒打ちでは成りません。桂・香・歩は進めない段でも不成を選べますが、その駒は動けなくなります。</p>
+    <p>打った駒の種類と成りは相手に通知しません。捕獲された種類と王の最奥到達は公開します。成りOFFでは、桂・香・歩は最奥付近で動けなくなります。</p>
+  </details>
+  <details><summary>偵察と情報戦</summary>
+    <p>新しい対局の標準設定では偵察OFFです。偵察ONでは、駒を動かすか打った直後に、移動先の周囲8マス（斜めを含む）にいる敵駒の正体が判明します。王も対象です。情報を得るのは行動した側だけで、移動・駒打ちをした駒の正体は自動では公開されません。</p>
+    <p>判明した駒は離れても表示され、AIにも判明した自分の駒には丸印がつきます。捕獲された駒は従来どおり種類が分かります。取り直した駒を打つと新しい伏せ駒になりますが、推理で確定することがあります。</p>
+  </details>
+  <details><summary>AIと読み合い</summary>
+    <p>AIもあなたの伏せ駒の正体は見られません。合法な動き・捕獲された種類・王の到達から候補を絞り、複数の配置を想定して先を読みます。最強では王を取られる危険と駒の交換を重視し、複数の正体に共通して成り立つ手も検討します。動きによる推理も使います。</p>
+    <p>思考時間の目安は初級0.4秒、上級2.3秒、最強11秒です。端末や局面によって前後します。「最強」はこのゲーム内で最も長く考える設定で、最適な戦略を保証するものではありません。</p>
+  </details>
+  <details><summary>iPhoneで開くには</summary>
+    <p>HTMLプレビューで反応しない場合は、<a href="https://tkuwa-culture.github.io/fusegoma/" target="_blank" rel="noopener">ブラウザ版</a>をSafariで開いてください。対局は同じブラウザ内に自動保存されます。別の端末・ブラウザには引き継がれません。</p>
+    <p>HTMLファイルにはゲーム本体がすべて入っています。ファイルを実行できるブラウザで開くと、通信なしでも遊べます。</p>
+  </details>
+</section>
+</aside>
+</div>
+<footer><span>伏駒将棋 Ver.12<br>企画・ゲームデザイン：TKuwa-culture<br>開発：生成AIによる支援</span><a href="https://tkuwa-culture.github.io/fusegoma/fusegoma_shogi_v12.html" download="fusegoma_shogi_v12.html">HTMLを保存</a></footer>
+<dialog id="newGameDialog"><h2>新しい対局にしますか？</h2><p>進行中の対局は終了し、配置からやり直します。</p><div class="dialogActions"><button id="cancelNew" type="button">続ける</button><button id="confirmNew" class="primary" type="button">新しい対局</button></div></dialog>
+<dialog id="promotionDialog" aria-labelledby="promotionQuestion"><h2 id="promotionQuestion">成りますか？</h2><p>成駒になると金と同じ動きになります。</p><div class="promotionActions"><button id="promoteYes" type="button" class="primary">成る</button><button id="promoteNo" type="button">成らない</button><button id="promoteCancel" type="button" class="promotionCancel">移動を取り消す</button></div></dialog>
+<script>
+/* 伏駒将棋 V11: deterministic rules and observation-based beliefs.
+ * Side 0 is the human (bottom, moves upward); side 1 is the AI.
+ * Types: 1 pawn, 2 gold, 3 king, 4 promoted pawn, 5 silver, 6 knight, 7 lance.
+ * Legacy hands use six slots; the range set uses eight slots.
+ * Types 8/9/10: promoted silver/knight/lance. V11 promotion is optional.
+ * A drop uses [N - 1 + type, destination]. No DOM or engine dependency.
+ */
+'use strict';
+
+class FuseGame {
+  constructor(options = {}) { this.reset(options); }
+
+  reset(options = {}) {
+    const read = (key, fallback) => options[key] === undefined ? (this[key] === undefined ? fallback : this[key]) : options[key];
+    const rows = Number(read('rows', 6));
+    const pawnCount = Number(read('pawnCount', 5));
+    const level = Number(read('level', 3));
+    const pieceSet = read('pieceSet', 'gold-silver');
+    const firstValue = read('first', 0);
+    const first = firstValue === 'r' ? 'r' : Number(firstValue);
+    if (![5, 6].includes(rows) || !Number.isInteger(pawnCount) || pawnCount < 2 || pawnCount > 5 || ![1, 2, 3].includes(level) || ![0, 1, 'r'].includes(first) || !['gold-silver', 'double-gold', 'range', 'range-promote'].includes(pieceSet)) {
+      throw new RangeError('盤面・歩の枚数・AI設定が正しくありません。');
+    }
+    this.rows = rows;
+    this.pawnCount = pawnCount;
+    this.N = rows * 5;
+    this.pieceSet = pieceSet;
+    this.optionalPromotion = pieceSet === 'range-promote';
+    this.handStride = this.optionalPromotion ? 11 : pieceSet === 'range' ? 8 : 6;
+    this.stock = [3, 2, pieceSet === 'double-gold' ? 2 : 5, ...(this.handStride >= 8 ? [6, 7] : []), ...Array(pawnCount).fill(1)];
+    this.dropTypes = [...new Set(this.stock)].filter(t => t !== 3).sort((a,b)=>a-b);
+    this.level = level;
+    this.first = first;
+    this.goal = Boolean(read('goal', true));
+    this.promotion = Boolean(read('promotion', true));
+    this.reuse = Boolean(read('reuse', true));
+    this.scout = Boolean(read('scout', false));
+    this.b = Array(this.N).fill(null);
+    this.pieces = {};
+    this.phase = 'setup';
+    this.turn = 0;
+    this.history = [];
+    this.caps = [[], []];
+    this.pending = null;
+    this.result = '';
+    this.winner = null;
+    this.last = [];
+    this.counts = new Map();
+    this.publicCounts = new Map();
+    this.hands = [Array(this.handStride).fill(0), Array(this.handStride).fill(0)];
+    this.beliefs = [[], []];
+    this.nextId = 0;
+    return this;
+  }
+
+  row(i) { return Math.floor(i / 5); }
+  coord(i) { return 'ABCDE'[i % 5] + (this.row(i) + 1); }
+  inBoard(i) { return Number.isInteger(i) && i >= 0 && i < this.N; }
+  base(t) { return ({4:1,8:5,9:6,10:7})[t] || t; }
+  zone(s, i) { return this.inBoard(i) && (s === 0 ? i < 10 : i >= this.N - 10); }
+  goalSquare(s, i) { return this.inBoard(i) && (s === 0 ? i < 5 : i >= this.N - 5); }
+  dropZone(s, t, i) {
+    if (!this.inBoard(i) || !this.dropTypes.includes(t)) return false;
+    if (t === 6) return !this.zone(s, i);
+    if (t === 1 || t === 7) return !this.goalSquare(s, i);
+    return true;
+  }
+  promotionType(t) { return ({1:4,5:8,6:9,7:10})[t] || t; }
+  canPromote(t,s,i,j) {
+    return this.optionalPromotion && this.promotion && this.promotionType(t)!==t && (this.zone(s,i)||this.zone(s,j));
+  }
+  promote(t,s,j,i=j,chosen=false) {
+    return this.optionalPromotion ? (chosen&&this.canPromote(t,s,i,j)?this.promotionType(t):t)
+      : this.promotion&&t===1&&this.zone(s,j)?4:t;
+  }
+  totalHand(s) { return this.dropTypes.reduce((n,t)=>n+this.hands[s][t],0); }
+
+  dirs(t, s) {
+    const f = s === 0 ? -1 : 1;
+    if (t === 1) return [[0, f]];
+    if (t === 6) return [[-1, 2*f], [1, 2*f]];
+    if (t === 7) return Array.from({length:this.rows-1},(_,k)=>[0, f*(k+1)]);
+    if (t === 2 || t === 4 || t >= 8) return [[-1, f], [0, f], [1, f], [-1, 0], [1, 0], [0, -f]];
+    if (t === 5) return [[-1, f], [0, f], [1, f], [-1, -f], [1, -f]];
+    if (t === 3) return [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+    return [];
+  }
+
+  validStep(t, s, i, j) {
+    if (!this.inBoard(i) || !this.inBoard(j)) return false;
+    const dx = j % 5 - i % 5, dy = this.row(j) - this.row(i);
+    if (t === 7) {
+      const f = s === 0 ? -1 : 1;
+      if (dx !== 0 || dy*f <= 0) return false;
+      for (let k=i+5*f; k!==j; k+=5*f) if (this.b[k] !== null) return false;
+      return true;
+    }
+    return this.dirs(t, s).some(d => d[0] === dx && d[1] === dy);
+  }
+
+  static shuffle(values) {
+    const a = values.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  remaining(t) {
+    return this.stock.filter(x => x === t).length - Object.values(this.pieces).filter(p => p.s === 0 && p.t === t).length;
+  }
+
+  _place(i, t, s) {
+    const id = 'p' + this.nextId++;
+    this.pieces[id] = { s, t };
+    this.b[i] = id;
+    return id;
+  }
+
+  placeSetup(i, t) {
+    if (this.phase !== 'setup' || !this.inBoard(i) || i < this.N - 10 || this.b[i] !== null || !this.stock.includes(t) || this.remaining(t) <= 0) return false;
+    this._place(i, t, 0);
+    return true;
+  }
+
+  removeSetup(i) {
+    if (this.phase !== 'setup' || !this.inBoard(i) || this.b[i] === null || this.pieces[this.b[i]].s !== 0) return false;
+    delete this.pieces[this.b[i]];
+    this.b[i] = null;
+    return true;
+  }
+
+  clearSetup() {
+    if (this.phase !== 'setup') return false;
+    this.b.fill(null);
+    this.pieces = {};
+    this.nextId = 0;
+    return true;
+  }
+
+  randomSetup() {
+    // Guard here as well as in clearSetup: a stale UI callback must not alter a game.
+    if (this.phase !== 'setup') return false;
+    this.clearSetup();
+    const cells = FuseGame.shuffle(Array.from({ length: 10 }, (_, i) => this.N - 10 + i));
+    this.stock.forEach((t, i) => this._place(cells[i], t, 0));
+    return true;
+  }
+
+  initBeliefs(s) {
+    const ids = this.b.filter(id => id !== null && this.pieces[id].s === s), out = [], stride=this.handStride, types=[...new Set(this.stock)].sort((a,b)=>a-b);
+    function rec(k, remaining, p) {
+      if (k === ids.length) { out.push({ p: { ...p }, h: Array(stride).fill(0), w: 1 }); return; }
+      for (const t of types) if (remaining[t]) {
+        remaining[t]--;
+        p[ids[k]] = t;
+        rec(k + 1, remaining, p);
+        remaining[t]++;
+      }
+    }
+    const remaining=Array(stride).fill(0); for(const t of this.stock) remaining[t]++;
+    rec(0, remaining, {});
+    return this.normalize(out);
+  }
+
+  aiSetup() {
+    // Every king square receives the same number of candidate formations. The
+    // score uses only the AI's prospective army, never human concealed types.
+    // A smoothed draw from candidates retains variety instead of always using
+    // a recognizable central-king template.
+    const candidates = [];
+    for (let king = 0; king < 10; king++) for (let sample = 0; sample < 8; sample++) {
+      const cells = [king, ...FuseGame.shuffle(Array.from({ length: 10 }, (_, i) => i).filter(i => i !== king))].slice(0, this.stock.length);
+      const own = Array(this.N).fill(0);
+      cells.forEach((square, k) => { own[square] = this.stock[k]; });
+      const coverage = Array(this.N).fill(0);
+      let score = 0, kingMoves = 0, guards = 0, forwardOptions = 0;
+      for (let k = 0; k < cells.length; k++) {
+        const square = cells[k], t = this.stock[k];
+        let mobility = 0, protectsKing = false;
+        for (const [dx, dy] of this.dirs(t, 1)) {
+          const x = square % 5 + dx, y = this.row(square) + dy;
+          if (x < 0 || x >= 5 || y < 0 || y >= this.rows) continue;
+          const to = y * 5 + x;
+          coverage[to]++;
+          if (!own[to]) { mobility++; if (dy > 0) forwardOptions++; }
+          if (to === king && t !== 3) protectsKing = true;
+          if (t === 7 && own[to]) break;
+        }
+        if (t === 1) {
+          score += own[square + 5] ? -1.6 : 2.2;
+          if (square >= 5) score += 0.7;
+        } else if (t === 3) kingMoves = mobility;
+        else {
+          score += mobility * 0.45;
+          if (square >= 5) score += 0.4;
+        }
+        if (protectsKing) guards++;
+      }
+      score += Math.min(3, guards) * 2.4 + Math.min(4, kingMoves) * 0.55;
+      score += Math.min(8, forwardOptions) * 0.25;
+      // Several mutually supported pieces are preferable to a single exposed
+      // bodyguard; the king's own coverage alone is not counted as a shield.
+      for (const square of cells) if (square !== king && coverage[square] >= 2) score += 0.4;
+      if (!guards) score -= 1.5;
+      candidates.push({ cells, score });
+    }
+    const best = Math.max(...candidates.map(c => c.score));
+    const temperature = this.level === 3 ? 2.8 : 4;
+    const weights = candidates.map(c => Math.exp((c.score - best) / temperature));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    let choice = Math.random();
+    for (let i = 0; i < candidates.length; i++) {
+      choice -= 0.1 / candidates.length + 0.9 * weights[i] / total;
+      if (choice <= 0 || i === candidates.length - 1) return candidates[i].cells;
+    }
+    return candidates[0].cells;
+  }
+
+  start(first = this.first) {
+    if (this.phase !== 'setup' || Object.keys(this.pieces).length !== this.stock.length || this.stock.some(t => this.remaining(t) !== 0)) return false;
+    first = first === 'r' ? 'r' : Number(first);
+    if (![0, 1, 'r'].includes(first)) return false;
+    this.first = first;
+    let cells = FuseGame.shuffle(Array.from({ length: 10 }, (_, i) => i));
+    let lineup = FuseGame.shuffle(this.stock);
+    if (this.level > 1) {
+      cells = this.aiSetup();
+      lineup = this.stock;
+    }
+    lineup.forEach((t, i) => this._place(cells[i], t, 1));
+    this.beliefs = [this.initBeliefs(0), this.initBeliefs(1)];
+    this.turn = first === 'r' ? Math.floor(Math.random() * 2) : first;
+    this.phase = 'play';
+    this.record();
+    if (!this.moves(this.turn).length) this.finish(1 - this.turn, '相手に合法手なし');
+    return true;
+  }
+
+  moves(s = this.turn) {
+    if (s !== 0 && s !== 1) return [];
+    const out = [];
+    for (let i = 0; i < this.N; i++) {
+      const id = this.b[i];
+      if (id === null || this.pieces[id].s !== s) continue;
+      for (const [dx, dy] of this.dirs(this.pieces[id].t, s)) {
+        const x = i % 5 + dx, y = this.row(i) + dy;
+        if (x < 0 || x >= 5 || y < 0 || y >= this.rows) continue;
+        const j = y * 5 + x;
+        if (!this.validStep(this.pieces[id].t, s, i, j)) continue;
+        if (this.b[j] === null || this.pieces[this.b[j]].s !== s) {
+          out.push([i,j]);
+          if(this.canPromote(this.pieces[id].t,s,i,j))out.push([i,j,1]);
+        }
+      }
+    }
+    if (this.reuse) for (const t of this.dropTypes) if (this.hands[s][t]) {
+      for (let j = 0; j < this.N; j++) if (this.b[j] === null && this.dropZone(s, t, j)) out.push([this.N - 1 + t, j]);
+    }
+    return out;
+  }
+
+  publicKey(board = this.b, who = this.turn, pend = this.pending, hands = [this.totalHand(0), this.totalHand(1)]) {
+    return JSON.stringify([board.map(id => id === null ? '' : this.pieces[id].s), who, pend, hands]);
+  }
+
+  record() {
+    const publicKey = this.publicKey();
+    this.publicCounts.set(publicKey, (this.publicCounts.get(publicKey) || 0) + 1);
+    const key = JSON.stringify([this.b.map(id => id === null ? 0 : (this.pieces[id].s ? 1 : -1) * this.pieces[id].t), this.hands, this.turn, this.pending]);
+    const count = (this.counts.get(key) || 0) + 1;
+    this.counts.set(key, count);
+    return count;
+  }
+
+  finish(s, message) {
+    this.phase = 'end';
+    this.winner = s;
+    this.result = (s === null ? '引き分け' : s === 0 ? 'あなたの勝ち！' : 'AIの勝ち') + ' — ' + message;
+  }
+
+  normalize(hypotheses) {
+    if (!hypotheses.length) return hypotheses;
+    let total = 0;
+    for (const h of hypotheses) {
+      // A tiny positive floor keeps logically possible states in support.
+      h.w = Number.isFinite(h.w) && h.w > 0 ? Math.max(1e-300, h.w) : 1e-300;
+      total += h.w;
+    }
+    for (const h of hypotheses) h.w /= total;
+    return hypotheses;
+  }
+
+  merge(hypotheses) {
+    if (!hypotheses.length) return hypotheses;
+    const merged = new Map();
+    const ids = Object.keys(hypotheses[0].p).sort();
+    for (const h of hypotheses) {
+      const key = ids.map(id => h.p[id].toString(36)).join('') + '/' + h.h.join(',');
+      const previous = merged.get(key);
+      if (previous) previous.w += h.w;
+      else merged.set(key, h);
+    }
+    return this.normalize(Array.from(merged.values()));
+  }
+
+  possible(s, id) {
+    return Array.from(new Set(this.beliefs[s].map(h => h.p[id]).filter(Boolean)));
+  }
+
+  marginal(s) {
+    const probs = {}, attacks = new Float64Array(this.N);
+    for (const h of this.beliefs[s]) {
+      const attacked = new Uint8Array(this.N);
+      for (let i = 0; i < this.N; i++) {
+        const id = this.b[i], t = h.p[id];
+        if (!t) continue;
+        const probabilities = probs[id] || (probs[id] = Array(this.handStride).fill(0));
+        probabilities[t] += h.w;
+        for (const [dx, dy] of this.dirs(t, s)) {
+          const x = i % 5 + dx, y = this.row(i) + dy;
+          if (x >= 0 && x < 5 && y >= 0 && y < this.rows && this.validStep(t,s,i,y*5+x)) attacked[y * 5 + x] = 1;
+        }
+      }
+      for (let i = 0; i < this.N; i++) attacks[i] += attacked[i] * h.w;
+    }
+    return { probs, attacks };
+  }
+
+  // Soft action likelihood reads public enemy marginals, not actual enemy types.
+  actionLikelihood(s, h, observed, enemy) {
+    if (this.level !== 3) return 1;
+    const [i, j] = observed, values = [0, 1, 3.2, 13, 3.2, 3, 2.4, 2.1, 3.2, 3.2, 3.2], options = [];
+    const ownKing = this.b.findIndex(id => h.p[id] === 3);
+    const preference = (t, from, to) => {
+      const probabilities = enemy.probs[this.b[to]];
+      let utility = 0;
+      if (probabilities) for (let k = 1; k < this.handStride; k++) utility += probabilities[k] * values[k] * 0.9;
+      const king = t === 3 ? to : ownKing;
+      let risk = enemy.attacks[king] || 0;
+      if (probabilities) risk *= 1 - 0.45 * (probabilities[3] || 0);
+      utility -= 8 * risk;
+      if (t !== 3) utility -= values[t] * 0.55 * (enemy.attacks[to] || 0);
+      if (this.goal && t === 3) {
+        utility += (s ? this.row(to) - this.row(from) : this.row(from) - this.row(to)) * 0.65;
+        if (this.goalSquare(s, to)) utility += 5 * (1 - risk);
+      }
+      if (t === 1 && this.promotion && this.zone(s, to)) utility += 1.6;
+      return utility;
+    };
+    for (let k = 0; k < this.N; k++) {
+      const t = h.p[this.b[k]];
+      if (!t) continue;
+      for (const [dx, dy] of this.dirs(t, s)) {
+        const x = k % 5 + dx, y = this.row(k) + dy;
+        if (x < 0 || x >= 5 || y < 0 || y >= this.rows) continue;
+        const z = y * 5 + x;
+        if (this.b[z] !== null && this.pieces[this.b[z]].s === s || !this.validStep(t,s,k,z)) continue;
+        options.push([k, z, preference(t, k, z)]);
+      }
+    }
+    if (this.reuse) for (const t of this.dropTypes) if (h.h[t]) {
+      for (let z = 0; z < this.N; z++) if (this.b[z] === null && this.dropZone(s, t, z)) {
+        options.push([this.N - 1 + t, z, -0.4 + (t === 1 ? 0.1 : 0.5) - 0.2 * (enemy.attacks[z] || 0)]);
+      }
+    }
+    if (!options.length) return 1;
+    let best = -Infinity;
+    for (const move of options) best = Math.max(best, move[2]);
+    let sum = 0, probability = 0;
+    for (const move of options) {
+      const p = Math.exp(0.65 * (move[2] - best));
+      sum += p;
+      if (move[0] === i && move[1] === j) probability += p;
+    }
+    return probability ? Math.pow(0.45 + 0.55 * probability / sum * options.length, 0.55) : 1;
+  }
+
+  updateBeliefs(s, i, j, id, capturedId, capturedType, reached) {
+    const out = [], isDrop = i >= this.N;
+    // Only the optional policy weighting is bounded. Every logically possible
+    // type assignment survives, including very unlikely ones and drop branches.
+    const useLikelihood = this.level === 3 && this.beliefs[0].length <= 2048 && this.beliefs[1].length <= 2048;
+    const enemy = useLikelihood ? this.marginal(1 - s) : null;
+    for (const h of this.beliefs[s]) {
+      if (isDrop) {
+        const candidates = this.dropTypes.filter(t => h.h[t] > 0 && this.dropZone(s, t, j));
+        for (const t of candidates) {
+          const next = { p: { ...h.p, [id]: t }, h: h.h.slice(), w: h.w / candidates.length };
+          next.h[t]--;
+          if (enemy) next.w *= this.actionLikelihood(s, h, [this.N - 1 + t, j], enemy);
+          out.push(next);
+        }
+      } else {
+        const t = h.p[id];
+        if (!t || !this.validStep(t, s, i, j)) continue;
+        if (this.goal && (t === 3 && this.goalSquare(s, j)) !== reached) continue;
+        // Promotion is concealed. A legal optional promotion creates both
+        // possible observed states, independent of the actual private choice.
+        const types=this.canPromote(t,s,i,j)?[t,this.promotionType(t)]:[this.promote(t,s,j,i)];
+        const weight=h.w*(enemy?this.actionLikelihood(s,h,[i,j],enemy):1)/types.length;
+        for(const nt of types){
+          const next={p:{...h.p,[id]:nt},h:h.h.slice(),w:weight};
+          if(this.reuse&&capturedType&&capturedType!==3)next.h[this.base(capturedType)]++;
+          out.push(next);
+        }
+      }
+    }
+    const moving = this.merge(out);
+    const defending = capturedId === null ? this.beliefs[1 - s] : this.merge(this.beliefs[1 - s]
+      .filter(h => h.p[capturedId] === capturedType)
+      .map(h => {
+        const p = { ...h.p };
+        delete p[capturedId];
+        return { p, h: h.h.slice(), w: h.w };
+      }));
+    if (!moving.length || !defending.length) throw new Error('推理状態の整合性を確認できませんでした。');
+    this.beliefs[s] = moving;
+    this.beliefs[1 - s] = defending;
+  }
+
+  // After a move OR a drop, only the moving side learns the identities of
+  // surviving adjacent enemies. beliefs[t] already represents the other
+  // side's knowledge of side t. Filtering that set preserves deductions
+  // and memories as pieces move, promote, are captured, or are re-dropped.
+  scoutNeighbors(s, j) {
+    if (!this.scout) return [];
+    const enemy = 1 - s, seen = [], newlyKnown = [];
+    for (const [dx, dy] of this.dirs(3, s)) {
+      const x = j % 5 + dx, y = this.row(j) + dy;
+      if (x < 0 || x >= 5 || y < 0 || y >= this.rows) continue;
+      const square = y * 5 + x, id = this.b[square];
+      if (id === null || this.pieces[id].s !== enemy) continue;
+      const t = this.pieces[id].t;
+      seen.push({ id, t });
+      if (this.possible(enemy, id).length > 1) newlyKnown.push({ square, t });
+    }
+    if (seen.length) {
+      const matching = this.beliefs[enemy].filter(h => seen.every(p => h.p[p.id] === p.t));
+      if (!matching.length) throw new Error('偵察情報と推理状態が一致しません。');
+      this.beliefs[enemy] = this.normalize(matching);
+    }
+    return newlyKnown;
+  }
+
+  play(move) {
+    if (this.phase !== 'play' || !Array.isArray(move) || (move.length !== 2 && (move.length !== 3 || move[2] !== 1))) return false;
+    const [i, j] = move, s = this.turn;
+    if (!this.moves(s).some(m => m[0] === i && m[1] === j && (m[2]||0)===(move[2]||0))) return false;
+    const drop = i >= this.N;
+    const id = drop ? 'p' + this.nextId : this.b[i];
+    const t = drop ? i - this.N + 1 : this.pieces[id].t;
+    const capturedId = this.b[j];
+    const capturedType = capturedId === null ? 0 : this.pieces[capturedId].t;
+    const oldPending = this.pending;
+    const reached = this.goal && t === 3 && this.goalSquare(s, j);
+    this.updateBeliefs(s, i, j, id, capturedId, capturedType, reached);
+    if (drop) {
+      this.nextId++;
+      this.hands[s][t]--;
+      this.pieces[id] = { s, t };
+      this.last = [j];
+    } else {
+      this.b[i] = null;
+      this.pieces[id].t = this.promote(t,s,j,i,move[2]===1);
+      this.last = [i, j];
+    }
+    this.b[j] = id;
+    const names = ['', '歩', '金', '王', 'と', '銀', '桂', '香', '成銀', '成桂', '成香'];
+    let note = '';
+    if (capturedId !== null) {
+      this.caps[s].push(names[capturedType]);
+      if (this.reuse && capturedType !== 3) this.hands[s][this.base(capturedType)]++;
+      delete this.pieces[capturedId];
+      note = ' × ' + names[capturedType];
+    }
+    if (reached) note += ' 王到達';
+    const discovered = this.scoutNeighbors(s, j);
+    if (discovered.length) note += ' ／偵察：' + discovered.map(p => this.coord(p.square) + names[p.t]).join('・');
+    this.history.push((s === 0 ? '▲' : '▽') + ' ' + (drop ? '駒打ち ' + this.coord(j) : this.coord(i) + ' → ' + this.coord(j)) + note);
+    // Capturing either king ends the game before a pending try can resolve.
+    if (capturedType === 3) { this.finish(s, '王を捕獲'); return true; }
+    if (oldPending !== null) { this.finish(oldPending, '敵陣到達'); return true; }
+    this.pending = reached ? s : null;
+    this.turn = 1 - s;
+    if (!this.moves(this.turn).length) { this.finish(s, '相手に合法手なし'); return true; }
+    if (this.record() >= 4) { this.finish(null, '同一局面が4回'); return true; }
+    if (this.history.length >= 100) { this.finish(null, '100手に到達'); return true; }
+    return true;
+  }
+
+  // The notification reveals only a binary fact about the receiving side's
+  // own king. Occupancy is public; the attacker types remain concealed.
+  kingThreats(s) {
+    const king=this.b.findIndex(id=>id!==null&&this.pieces[id].s===s&&this.pieces[id].t===3);
+    if(king<0)return [];
+    const threats=[];
+    for(let i=0;i<this.N;i++){
+      const id=this.b[i];
+      if(id===null||this.pieces[id].s===s)continue;
+      let mask=0;
+      for(let t=1;t<this.handStride;t++)if(this.validStep(t,1-s,i,king))mask|=1<<t;
+      if(mask)threats.push({id,mask});
+    }
+    return threats;
+  }
+
+  isInCheck(s) {
+    return this.kingThreats(s).some(({id,mask})=>!!(mask&(1<<this.pieces[id].t)));
+  }
+
+  makeExpertInput({checkNotice=false}={}) {
+    let hypotheses = this.beliefs[0];
+    // Only condition the AI's current search on its own private check
+    // notification; never send the human king's notification to the AI.
+    // Public beliefs stay intact (past private notifications are not replayed).
+    const observeCheck=checkNotice&&this.phase==='play'&&this.turn===1;
+    if(observeCheck){
+      const threats=this.kingThreats(1);
+      const checked=threats.some(({id,mask})=>!!(mask&(1<<this.pieces[id].t)));
+      hypotheses=hypotheses.filter(h=>threats.some(({id,mask})=>!!(mask&(1<<h.p[id])))===checked);
+    }
+    if (!hypotheses.length) return null;
+    // Search worlds use the actual AI-owned pieces and hypothetical human
+    // pieces; the only new observation is the binary private check signal.
+    const worlds = hypotheses.map(h => ({
+      a: this.b.map(id => id === null ? 0 : this.pieces[id].s === 1 ? this.pieces[id].t : -h.p[id]),
+      h: [...h.h, ...this.hands[1]]
+    }));
+    const mass=observeCheck?(hypotheses.reduce((sum,h)=>sum+h.w,0)||1):1;
+    const weights = hypotheses.map(h => this.level === 3 ? 0.15 / hypotheses.length + 0.85 * h.w/mass : 1 / hypotheses.length);
+    const publicAI = this.beliefs[1].map(h => ({ a: this.b.map(id => h.p[id] || 0), h: h.h.slice(), w: h.w }));
+    const publicVisits = {};
+    for (const [i, j] of this.moves(1)) {
+      const next = this.b.slice(), counts = [this.totalHand(0), this.totalHand(1)];
+      if (i >= this.N) { next[j] = 'NEW'; counts[1]--; }
+      else {
+        if (this.reuse && next[j] !== null && this.pieces[next[j]].s === 0) counts[1]++;
+        next[j] = next[i];
+        next[i] = null;
+      }
+      const reached = this.goal && i < this.N && this.pieces[this.b[i]].t === 3 && this.goalSquare(1, j);
+      const key = JSON.stringify([next.map(id => id === null ? '' : id === 'NEW' ? 1 : this.pieces[id].s), 0, reached ? 1 : null, counts]);
+      publicVisits[i * this.N + j] = this.publicCounts.get(key) || 0;
+    }
+    return { rows: this.rows, pawnCount: this.pawnCount, pieceSet: this.pieceSet, handStride: this.handStride, worlds, weights, publicAI, goal: this.goal, promotion: this.promotion, reuse: this.reuse, scout: this.scout, pending: this.pending !== null, level: this.level, publicVisits, checkNotice:!!checkNotice };
+  }
+
+  packBeliefs() {
+    return this.beliefs.map((hs,s)=>{
+      const ids=this.b.filter(id=>id!==null&&this.pieces[id].s===s);
+      const states=hs.map(h=>ids.map(id=>h.p[id].toString(36)).join('')+h.h.map(n=>n.toString(36)).join('')).join('');
+      const uniform=hs.every(h=>h.w===hs[0]?.w);
+      return {states,weights:uniform?null:hs.map(h=>h.w)};
+    });
+  }
+  toJSON(compact = false) {
+    return {
+      version: 11, rows: this.rows, pawnCount: this.pawnCount, pieceSet: this.pieceSet, level: this.level, first: this.first,
+      goal: this.goal, promotion: this.promotion, reuse: this.reuse, scout: this.scout,
+      b: this.b.slice(), pieces: Object.fromEntries(Object.entries(this.pieces).map(([id, p]) => [id, { ...p }])),
+      phase: this.phase, turn: this.turn, history: this.history.slice(), caps: this.caps.map(a => a.slice()),
+      pending: this.pending, result: this.result, winner: this.winner, last: this.last.slice(),
+      counts: Array.from(this.counts), publicCounts: Array.from(this.publicCounts),
+      hands: this.hands.map(h => h.slice()),
+      beliefEncoding: compact===true?'packed-v1':undefined,
+      beliefs: compact===true?this.packBeliefs():this.beliefs.map(hs => hs.map(h => ({ p: { ...h.p }, h: h.h.slice(), w: h.w }))),
+      nextId: this.nextId
+    };
+  }
+
+  static fromJSON(source) {
+    const invalid = () => { throw new Error('保存された対局データを読み込めませんでした。'); };
+    const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+    let data;
+    try { data = typeof source === 'string' ? JSON.parse(source) : source; } catch (_) { return invalid(); }
+    if (!object(data) || ![7, 8, 9, 10, 11].includes(data.version) || ![5, 6].includes(data.rows) || !integer(data.pawnCount, 2, 5) || ![1, 2, 3].includes(data.level) || ![0, 1, 'r'].includes(data.first)) return invalid();
+    if (['goal', 'promotion', 'reuse'].some(key => typeof data[key] !== 'boolean')) return invalid();
+
+    if (data.version === 7) {
+      // Continue an existing game under its original two-gold rules. Changing a
+      // live gold into a silver would invalidate its moves and public inferences.
+      // A new game, constructed without pieceSet, uses the new silver stock.
+      try {
+        data = JSON.parse(JSON.stringify(data));
+        const expandHand = h => {
+          if (!Array.isArray(h) || h.length !== 3) return invalid();
+          return [h[0], h[1], h[2], 0, 0, 0];
+        };
+        if (!Array.isArray(data.hands) || data.hands.length !== 2 || !Array.isArray(data.beliefs) || data.beliefs.length !== 2 || !Array.isArray(data.counts)) return invalid();
+        data.hands = data.hands.map(expandHand);
+        data.beliefs = data.beliefs.map(hs => {
+          if (!Array.isArray(hs)) return invalid();
+          return hs.map(h => {
+            if (!object(h)) return invalid();
+            return { ...h, h: expandHand(h.h) };
+          });
+        });
+        // Repetition keys also contain the old three-slot hands. Translate the
+        // keys rather than losing previous occurrences when resuming the game.
+        data.counts = data.counts.map(entry => {
+          if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string') return invalid();
+          const state = JSON.parse(entry[0]);
+          if (!Array.isArray(state) || state.length !== 4 || !Array.isArray(state[1]) || state[1].length !== 2) return invalid();
+          state[1] = state[1].map(expandHand);
+          return [JSON.stringify(state), entry[1]];
+        });
+        data.version = 8;
+        data.pieceSet = 'double-gold';
+      } catch (_) { return invalid(); }
+    }
+    // An old game cannot retroactively apply reconnaissance to past turns.
+    if (data.version === 8) data = { ...data, version: 9, scout: false };
+    if (typeof data.scout !== 'boolean') return invalid();
+    if (!['gold-silver', 'double-gold', 'range', 'range-promote'].includes(data.pieceSet)) return invalid();
+    const game = new FuseGame(data);
+    const goldPerSide = game.pieceSet === 'double-gold' ? 2 : 1;
+    const silverPerSide = game.pieceSet === 'double-gold' ? 0 : 1;
+    const initial = Array(game.handStride).fill(0);for(const t of game.stock)initial[t]++;
+    const droppable = game.dropTypes;
+    const handTotal = h => droppable.reduce((n,t)=>n+h[t],0);
+    if (!['setup', 'play', 'end'].includes(data.phase) || ![0, 1].includes(data.turn) || ![null, 0, 1].includes(data.pending) || ![null, 0, 1].includes(data.winner)) return invalid();
+    if (!Array.isArray(data.b) || data.b.length !== game.N || !object(data.pieces) || !integer(data.nextId, 0, 10000)) return invalid();
+    const ids = data.b.filter(id => id !== null), pieceIds = Object.keys(data.pieces);
+    if (ids.length > 2 * game.stock.length || new Set(ids).size !== ids.length || ids.length !== pieceIds.length) return invalid();
+    if (ids.some(id => typeof id !== 'string' || !/^p\d+$/.test(id) || !Object.prototype.hasOwnProperty.call(data.pieces, id) || Number(id.slice(1)) >= data.nextId)) return invalid();
+    const sideIds = [[], []], material = [Array(game.handStride).fill(0), Array(game.handStride).fill(0)];
+    for (const id of ids) {
+      const p = data.pieces[id];
+      if (!object(p) || ![0, 1].includes(p.s) || !integer(p.t, 1, game.handStride-1) || !initial[game.base(p.t)]) return invalid();
+      sideIds[p.s].push(id);
+      material[p.s][game.base(p.t)]++;
+    }
+    const validHand = h => Array.isArray(h) && h.length === game.handStride && h.every((n,t)=>droppable.includes(t)?integer(n,0,2*initial[t]):n===0);
+    if (!Array.isArray(data.hands) || data.hands.length !== 2 || data.hands.some(h => !validHand(h))) return invalid();
+    if (!data.reuse && data.hands.some(h => handTotal(h))) return invalid();
+    for (let s = 0; s < 2; s++) {
+      for (const t of droppable) material[s][t] += data.hands[s][t];
+      if (material[s][3] > 1) return invalid();
+    }
+    if (droppable.some(t => material[0][t] + material[1][t] > 2 * initial[t])) return invalid();
+    if (data.phase === 'setup') {
+      if (sideIds[1].length || data.hands.some(h => handTotal(h)) || data.pending !== null || data.winner !== null) return invalid();
+      if (droppable.some(t => material[0][t] > initial[t]) || ids.some(id => game.base(data.pieces[id].t)!==data.pieces[id].t)) return invalid();
+      if (data.b.some((id, i) => id !== null && i < game.N - 10)) return invalid();
+    } else {
+      if (data.reuse && droppable.some(t => material[0][t] + material[1][t] !== 2 * initial[t])) return invalid();
+      if (data.phase === 'play' && (material[0][3] !== 1 || material[1][3] !== 1 || data.winner !== null)) return invalid();
+      if (material[0][3] + material[1][3] < 1) return invalid();
+    }
+    if (!data.goal && data.pending !== null) return invalid();
+    if (data.pending !== null && data.phase === 'play') {
+      const kingSquare = data.b.findIndex(id => id !== null && data.pieces[id].s === data.pending && data.pieces[id].t === 3);
+      if (data.pending !== 1 - data.turn || !game.goalSquare(data.pending, kingSquare)) return invalid();
+    }
+    if (!Array.isArray(data.history) || data.history.length > 100 || data.history.some(s => typeof s !== 'string' || s.length > 160)) return invalid();
+    const capturedNames = ['歩','金','王','と',...(silverPerSide?['銀']:[]),...(game.handStride>=8?['桂','香']:[]),...(game.optionalPromotion?['成銀','成桂','成香']:[])];
+    if (!Array.isArray(data.caps) || data.caps.length !== 2 || data.caps.some(a => !Array.isArray(a) || a.length > 100 || a.some(t => !capturedNames.includes(t)))) return invalid();
+    if (typeof data.result !== 'string' || data.result.length > 200 || !Array.isArray(data.last) || data.last.length > 2 || data.last.some(i => !game.inBoard(i))) return invalid();
+    const validCounts = a => Array.isArray(a) && a.length <= 102 && a.every(e => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && e[0].length <= 1200 && integer(e[1], 1, 101));
+    if (!validCounts(data.counts) || !validCounts(data.publicCounts)) return invalid();
+    if (!Array.isArray(data.beliefs) || data.beliefs.length !== 2) return invalid();
+    if(data.beliefEncoding==='packed-v1'){
+      try{
+        const beliefs=data.beliefs.map((pack,s)=>{
+          const size=sideIds[s].length+game.handStride;
+          if(!object(pack)||typeof pack.states!=='string'||pack.states.length%size!==0)return invalid();
+          const n=pack.states.length/size;
+          if(n>300000||pack.weights!==null&&(!Array.isArray(pack.weights)||pack.weights.length!==n))return invalid();
+          const hs=[];
+          for(let k=0;k<n;k++){
+            const part=pack.states.slice(k*size,(k+1)*size),p={};
+            sideIds[s].forEach((id,j)=>{p[id]=parseInt(part[j],36);});
+            const h=Array.from(part.slice(sideIds[s].length),c=>parseInt(c,36));
+            hs.push({p,h,w:pack.weights===null?1/n:pack.weights[k]});
+          }
+          return hs;
+        });
+        data={...data,beliefs};
+      }catch(_){return invalid();}
+    }else if(data.beliefEncoding!==undefined)return invalid();
+    for (let s = 0; s < 2; s++) {
+      const hs = data.beliefs[s];
+      if (!Array.isArray(hs) || hs.length > 300000 || (data.phase === 'setup' ? hs.length !== 0 : hs.length === 0)) return invalid();
+      let sum = 0, trueState = false;
+      for (const h of hs) {
+        if (!object(h) || !object(h.p) || Object.keys(h.p).length !== sideIds[s].length || !validHand(h.h) || !Number.isFinite(h.w) || h.w < 0 || h.w > 1.000001) return invalid();
+        const counts = h.h.slice();
+        let actual = droppable.every(t => h.h[t] === data.hands[s][t]);
+        for (const id of sideIds[s]) {
+          const t = h.p[id];
+          if (!integer(t, 1, game.handStride-1) || !initial[game.base(t)]) return invalid();
+          counts[game.base(t)]++;
+          actual = actual && t === data.pieces[id].t;
+        }
+        if (counts.some((n, t) => n !== material[s][t]) || handTotal(h.h) !== handTotal(data.hands[s])) return invalid();
+        trueState = trueState || actual;
+        sum += h.w;
+      }
+      if (data.phase !== 'setup' && (!trueState || Math.abs(sum - 1) > 0.00001)) return invalid();
+    }
+    // Clone accepted data so later caller mutation cannot change a live game.
+    const accepted = JSON.parse(JSON.stringify(data));
+    for (const key of ['b', 'pieces', 'phase', 'turn', 'history', 'caps', 'pending', 'result', 'winner', 'last', 'hands', 'beliefs', 'nextId']) game[key] = accepted[key];
+    game.counts = new Map(accepted.counts);
+    game.publicCounts = new Map(accepted.publicCounts);
+    return game;
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { FuseGame };
+
+</script>
+<script>
+function expertEngine(input){
+ 'use strict';
+ // This function is deliberately self-contained: it also runs in a Web Worker.
+ // Positive pieces belong to the AI, negative pieces to the player. Its inputs
+ // contain public hypotheses, never the player's actual concealed piece types.
+ const now=()=>performance.now(),start=now();
+ const {goal,promotion,reuse,pending,publicVisits}=input;
+ const worlds=(input.worlds||[]).map(w=>w.h&&w.h.length===6?{a:w.a,h:[0,w.h[1],w.h[2],0,0,0,0,w.h[4],w.h[5],0,0,0]}:w);
+ const rows=input.rows===6?6:5,N=rows*5,lastRow=rows-1,dropBase=N-1,STRIDE=input.handStride===11||worlds[0]?.h?.length===22?11:input.handStride===8||worlds[0]?.h?.length===16?8:6,MAX_TYPE=STRIDE-1,RANGE=STRIDE>=8,OPT=STRIDE===11,DROP_TYPES=RANGE?[1,2,5,6,7]:[1,2,5],FLAG=N*(N+MAX_TYPE),moveRange=FLAG*(OPT?2:1),ENC=2*MAX_TYPE+1;
+ const level=[1,2,3].includes(input.level)?input.level:3;
+ const publicAI=input.publicAI||[];
+ if(!worlds||!worlds.length)return {move:null,depth:0,nodes:0,worlds:0,elapsed:0};
+ if(worlds.some(w=>!w.a||w.a.length!==N||!w.h||w.h.length!==2*STRIDE))throw new Error('Invalid board or hand dimensions');
+ const rawWeights=worlds.map((w,i)=>Number.isFinite(input.weights?.[i])&&input.weights[i]>0?input.weights[i]:0);
+ const weightSum=rawWeights.reduce((sum,w)=>sum+w,0);
+ const weights=rawWeights.map(w=>weightSum>0?w/weightSum:1/worlds.length);
+ // A captured promoted pawn returns to the pawn hand. Up to ten pawns may collect on one side.
+ const handLimit=Math.max(2*(input.pawnCount||5),4)+1;
+ const budget=Number.isFinite(input.budget)?Math.max(10,input.budget):({1:350,2:2300,3:11000}[level]),deadline=start+budget;
+ const MATE=30000,INF=32000,TIME={},FULL=(1<<N)-1;
+ const B=Array.from({length:N},(_,i)=>1<<i),row=Array.from({length:N},(_,i)=>i/5|0),col=Array.from({length:N},(_,i)=>i%5);
+ const pop=x=>{x-=(x>>>1)&0x55555555;x=(x&0x33333333)+((x>>>2)&0x33333333);return (((x+(x>>>4))&0x0f0f0f0f)*0x01010101)>>>24};
+ const ix=x=>31-Math.clz32(x&-x),base=t=>t===4?1:t===8?5:t===9?6:t===10?7:t,up=t=>t===1?4:t===5?8:t===6?9:t===7?10:t;
+ const from=m=>(m%FLAG)/N|0, to=m=>m%N, promoted=m=>m>=FLAG,decode=m=>promoted(m)?[from(m),to(m),1]:[from(m),to(m)];
+ const adj=Array.from({length:2},()=>Array.from({length:STRIDE},()=>new Int32Array(N))),rev=Array.from({length:2},()=>Array.from({length:STRIDE},()=>new Int32Array(N)));
+ for(let s=0;s<2;s++)for(let t=1;t<=5;t++)for(let i=0;i<N;i++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  let f=s?1:-1,x=col[i]+dx,y=row[i]+dy;if((!dx&&!dy)||x<0||x>=5||y<0||y>=rows)continue;
+  if(t===1&&(dx!==0||dy!==f)||(t===2||t===4)&&dy===-f&&dx!==0||t===5&&(dy===0||dy===-f&&dx===0))continue;
+  let j=y*5+x;adj[s][t][i]|=B[j];rev[s][t][j]|=B[i];
+ }
+ if(RANGE)for(let s=0;s<2;s++)for(let i=0;i<N;i++){
+  const f=s?1:-1,y=row[i]+2*f;
+  if(y>=0&&y<rows)for(let dx of [-1,1]){let x=col[i]+dx;if(x>=0&&x<5){let j=y*5+x;adj[s][6][i]|=B[j];rev[s][6][j]|=B[i];}}
+  for(let j=i+5*f;j>=0&&j<N;j+=5*f){adj[s][7][i]|=B[j];rev[s][7][j]|=B[i];}
+ }
+ if(OPT)for(let s=0;s<2;s++)for(let t=8;t<=10;t++){adj[s][t].set(adj[s][2]);rev[s][t].set(rev[s][2]);}
+ const target=[31,31<<(lastRow*5)],pz=[1023,1023<<((rows-2)*5)],dz=[[0,FULL&~target[0],FULL,0,0,FULL],[0,FULL&~target[1],FULL,0,0,FULL]];
+ if(RANGE)for(let s=0;s<2;s++)dz[s].push(FULL&~pz[s],FULL&~target[s]);
+ let seed=0x12345678;function rng(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed|0}
+ const Z=Array.from({length:ENC},()=>Int32Array.from({length:N},rng)),Z2=Array.from({length:ENC},()=>Int32Array.from({length:N},rng)),HZ=Array.from({length:2*STRIDE},()=>Int32Array.from({length:handLimit},rng)),HZ2=Array.from({length:2*STRIDE},()=>Int32Array.from({length:handLimit},rng)),sideZ=rng(),pendZ=rng(),sideZ2=rng(),pendZ2=rng();
+ const TTN=1<<18,mask=TTN-1,tk=new Int32Array(TTN),tl=new Int32Array(TTN),tv=new Int16Array(TTN),td=new Int8Array(TTN),tf=new Uint8Array(TTN),tm=new Uint16Array(TTN);
+ const hx=v=>v+MAX_TYPE,ss=v=>v>0?1:0,kindex=(s,t)=>s*STRIDE+t;
+ const a=new Int8Array(N),bb=new Int32Array(2*STRIDE),occ=new Int32Array(2),hand=new Int8Array(2*STRIDE);let hash=0,lock=0,nodes=0,stop=deadline;
+ // Eight possible steps per square plus two drop choices per empty square is
+ // a conservative upper bound; unlike the old 110-entry list it cannot truncate
+ // positions with many captured and re-dropped pieces.
+ const list=Array.from({length:32},()=>new Int16Array(N*((OPT?16:8)+DROP_TYPES.length))),orders=Array.from({length:32},()=>new Int32Array(N*((OPT?16:8)+DROP_TYPES.length))),hist=new Int32Array(moveRange*2),kill=new Uint16Array(32);
+ function init(src){a.set(src.a);hand.fill(0);if(src.h.length===6){hand[1]=src.h[1];hand[2]=src.h[2];hand[7]=src.h[4];hand[8]=src.h[5];}else hand.set(src.h);bb.fill(0);occ.fill(0);hash=lock=0;for(let i=0;i<N;i++){let v=a[i];if(v){let s=ss(v);bb[kindex(s,Math.abs(v))]|=B[i];occ[s]|=B[i];hash^=Z[hx(v)][i];lock^=Z2[hx(v)][i];}}if(reuse)for(let k=0;k<2*STRIDE;k++){hash^=HZ[k][hand[k]];lock^=HZ2[k][hand[k]]}}
+ function setSquare(i,v){let c=a[i];if(c===v)return;if(c){let s=ss(c);bb[kindex(s,Math.abs(c))]^=B[i];occ[s]^=B[i];hash^=Z[hx(c)][i];lock^=Z2[hx(c)][i];}if(v){let s=ss(v);bb[kindex(s,Math.abs(v))]^=B[i];occ[s]^=B[i];hash^=Z[hx(v)][i];lock^=Z2[hx(v)][i];}a[i]=v}
+ function changeHand(s,t,d){let k=s*STRIDE+t,old=hand[k],n=old+d;hash^=HZ[k][old]^HZ[k][n];lock^=HZ2[k][old]^HZ2[k][n];hand[k]=n}
+ function doMove(s,i,j,p=false){let v=i<N?a[i]:0,c=a[j];if(i>=N){let t=i-dropBase;changeHand(s,t,-1);setSquare(j,s?t:-t);}else{setSquare(i,0);let t=Math.abs(v);if(OPT?p&&promotion&&up(t)!==t&&!!(pz[s]&(B[i]|B[j])):promotion&&t===1&&(pz[s]&B[j]))v=(s?1:-1)*up(t);setSquare(j,v);if(reuse&&c&&Math.abs(c)!==3)changeHand(s,base(Math.abs(c)),1);}}
+ // A compact undo record preserves the original (pre-promotion) mover and captured type.
+ function apply(s,i,j,p=false){let v=i<N?a[i]:0,c=a[j],u=(v+MAX_TYPE)*ENC+c+MAX_TYPE;doMove(s,i,j,p);return u}
+ function undo(s,i,j,u){let v=(u/ENC|0)-MAX_TYPE,c=u%ENC-MAX_TYPE;if(i>=N){setSquare(j,0);changeHand(s,i-dropBase,1);}else{setSquare(j,c);setSquare(i,v);if(reuse&&c&&Math.abs(c)!==3)changeHand(s,base(Math.abs(c)),-1);}}
+ function snapshot(){return {a:Array.from(a),h:Array.from(hand)}}
+ function reachMask(s,t,i,occupied=occ[0]|occ[1]){
+  let q=adj[s][t][i];if(t===7){let blockers=q&occupied;if(blockers){let hit=s?ix(blockers):31-Math.clz32(blockers);q&=~adj[s][7][hit];}}return q;
+ }
+ function attacked(s,i){if(i<0)return false;let k=s*STRIDE;
+  if((bb[k+1]&rev[s][1][i])||(bb[k+2]&rev[s][2][i])||(bb[k+3]&rev[s][3][i])||(bb[k+4]&rev[s][4][i])||(bb[k+5]&rev[s][5][i]))return true;
+  if(OPT&&((bb[k+8]|bb[k+9]|bb[k+10])&rev[s][2][i]))return true;
+  if(!RANGE)return false;
+  if(bb[k+6]&rev[s][6][i])return true;
+  let blockers=rev[s][7][i]&(occ[0]|occ[1]);if(!blockers)return false;
+  const hit=s?31-Math.clz32(blockers):ix(blockers);return !!(bb[k+7]&B[hit]);
+ }
+ function attackMask(s){let out=0;for(let t=1;t<=MAX_TYPE;t++){let q=bb[s*STRIDE+t];while(q){let i=ix(q);q&=q-1;out|=reachMask(s,t,i);}}return out;}
+ function canMove(s){for(let t=1;t<=MAX_TYPE;t++){let q=bb[s*STRIDE+t];while(q){let i=ix(q);q&=q-1;if(reachMask(s,t,i)&~occ[s])return true;}}let empty=FULL&~(occ[0]|occ[1]);return !!(reuse&&DROP_TYPES.some(t=>hand[s*STRIDE+t]&&(dz[s][t]&empty)));}
+
+ function generate(s,ply,capturesOnly=false,checks=false){
+  let out=list[ply],n=0;
+  for(let t=MAX_TYPE;t>=1;t--){let q=bb[s*STRIDE+t];
+   while(q){let i=ix(q);q&=q-1;let m=reachMask(s,t,i)&~occ[s];
+    const eligible=OPT&&promotion&&up(t)!==t;
+    let tactical=occ[1-s]|(goal&&t===3?target[s]:0)|(promotion&&t===1&&!OPT?pz[s]:0)|(checks?rev[s][t][ix(bb[(1-s)*STRIDE+3])]:0);
+    while(m){let j=ix(m);m&=m-1;
+     const can=eligible&&!!(pz[s]&(B[i]|B[j]));
+     if(!capturesOnly||(tactical&B[j]))out[n++]=i*N+j;
+     if(can)out[n++]=FLAG+i*N+j;
+    }
+   }
+  }
+  if(reuse&&(!capturesOnly||checks))for(let t of DROP_TYPES)if(hand[s*STRIDE+t]){let q=dz[s][t]&~(occ[0]|occ[1]);if(capturesOnly)q&=rev[s][t][ix(bb[(1-s)*STRIDE+3])];while(q){let j=ix(q);q&=q-1;out[n++]=(dropBase+t)*N+j;}}
+  return n;
+ }
+ const val=[0,100,330,0,320,300,240,210,330,330,330];
+ function evalPos(s){
+  const attacks=[attackMask(0),attackMask(1)];let total=0;
+  const population=pop(occ[0]|occ[1]);
+  for(let k=0;k<2;k++){
+   const own=attacks[k],enemy=attacks[1-k],ki=ix(bb[k*STRIDE+3]),ei=ix(bb[(1-k)*STRIDE+3]);
+   if(ki<0||ei<0)return ki<0?(k===s?-MATE:MATE):(k===s?MATE:-MATE);
+   const advance=k?row[ki]:lastRow-row[ki],near=adj[k][3][ki],safe=near&~enemy&~occ[k];
+   let score=pop(safe)*9+pop(near&own)*7;
+   // Advancing an unsupported king used to be worth approximately a gold.
+   // Progress is useful only with cover or once the board has opened up.
+   if(goal){
+    const cover=pop(near&own),open=population<=6;
+    score+=advance*(open?18:7)+Math.min(3,cover)*advance*4;
+    const ahead=safe&(k?FULL&~((1<<((row[ki]+1)*5))-1):(1<<(row[ki]*5))-1);
+    score+=pop(ahead)*8;
+    if(advance===lastRow-1&&safe&target[k])score+=55;
+   }
+   if(enemy&B[ki])score-=180;
+   for(let t=1;t<=MAX_TYPE;t++){
+    if(t===3)continue;let q=bb[k*STRIDE+t];
+    while(q){
+     const i=ix(q);q&=q-1;
+     const ap=k?row[i]:lastRow-row[i],reach=reachMask(k,t,i),mob=reach&~occ[k],safeMob=mob&~enemy;
+     let worth=val[t];
+     if(t===1){
+      if(ap===lastRow)worth=8;
+      else {worth+=ap*(promotion?12:3);if(promotion&&ap===rows-3&&mob)worth+=38;if(!mob)worth-=16;}
+     }else if((t===6&&ap>=lastRow-1)||(t===7&&ap===lastRow)){worth=8;}else{
+      worth+=pop(mob)*4+pop(safeMob)*3+ap*5+(2-Math.abs(col[i]-2))*5;
+      const distance=Math.max(Math.abs(col[i]-col[ei]),Math.abs(row[i]-row[ei]));
+      worth+=Math.max(0,4-distance)*9;
+     }
+     if(own&B[i])worth+=t===1?7:15;
+     if(enemy&B[i]&&!(own&B[i]))worth-=Math.round(val[t]*(k===s?.18:.38));
+     if(reach&near)worth+=t===1?5:12;
+     score+=worth;
+    }
+   }
+   if(reuse)score+=hand[k*STRIDE+1]*(promotion?125:95)+hand[k*STRIDE+2]*315+hand[k*STRIDE+5]*290+(RANGE?hand[k*STRIDE+6]*230+hand[k*STRIDE+7]*205:0);
+   score+=pop(own&~occ[k])*2;
+   total+=(k?1:-1)*score;
+  }
+  return (s?1:-1)*total;
+ }
+ function check(){if((++nodes&255)===0&&now()>stop)throw TIME;}
+ function orderMoves(s,ply,n,tt){let ls=list[ply],os=orders[ply];for(let k=0;k<n;k++){let m=ls[k],i=from(m),j=to(m),t=i>=N?i-dropBase:Math.abs(a[i]),c=Math.abs(a[j]);let o=m===tt?1000000:c===3?900000:c?20000+val[c]*12-val[t]:m===kill[ply]-1?10000:hist[s*moveRange+m];if(goal&&t===3&&B[j]&target[s])o+=50000;else if(t===3)o+=goal?30*(s?row[j]-row[i]:row[i]-row[j]):0;if(promoted(m)||(!OPT&&promotion&&t===1&&i<N&&(pz[s]&B[j])))o+=6500;if(i>=N){let e=ix(bb[(1-s)*STRIDE+3]),ki=ix(bb[s*STRIDE+3]);o+=100+pop(reachMask(s,t,j))*8+(reachMask(s,t,j)&B[e]?6000:0)+(reachMask(s,t,j)&B[ki]?100:0);}os[k]=o;}}
+ function pickMove(ply,k,n){let ls=list[ply],os=orders[ply],best=k;for(let z=k+1;z<n;z++)if(os[z]>os[best])best=z;let m=ls[best];ls[best]=ls[k];ls[k]=m;let v=os[best];os[best]=os[k];os[k]=v;return m;}
+ function normStore(v,ply){return v>29000?v+ply:v<-29000?v-ply:v;}function normRead(v,ply){return v>29000?v-ply:v<-29000?v+ply:v;}
+ const pathHash=new Int32Array(40),pathLock=new Int32Array(40);let repeatCounter=0;
+ function neg(s,d,pend,alpha,beta,ply,qleft=3){
+  check();let ek=ix(bb[(1-s)*STRIDE+3]);if(ek<0)return MATE-ply;if(!bb[s*STRIDE+3])return -MATE+ply;if(attacked(s,ek))return MATE-ply-1;if(pend)return -MATE+ply+1;
+  if(goal){let ki=ix(bb[s*STRIDE+3]),q=adj[s][3][ki]&target[s]&~occ[s];while(q){let j=ix(q);q&=q-1;let safe;if(RANGE){const u=apply(s,ki,j);safe=!attacked(1-s,j);undo(s,ki,j,u);}else safe=!attacked(1-s,j);if(safe)return MATE-ply-2;}}
+  const pathH=hash^(s?sideZ:0)^(pend?pendZ:0),pathL=lock^(s?sideZ2:0)^(pend?pendZ2:0);
+  for(let back=ply-2;back>=0;back-=2)if(pathHash[back]===pathH&&pathLock[back]===pathL){repeatCounter++;return 0;}
+  pathHash[ply]=pathH;pathLock[ply]=pathL;
+  if(ply>=28)return evalPos(s);
+  if(d<=0){if(!canMove(s))return -MATE+ply;let stand=evalPos(s),danger=attacked(1-s,ix(bb[s*STRIDE+3]));if(qleft<=0&&!danger)return stand;if(!danger&&stand>=beta)return stand;if(!danger&&stand>alpha)alpha=stand;
+   let n=generate(s,ply,!danger,qleft>1);orderMoves(s,ply,n,-1);let best=danger?-INF:stand;for(let k=0;k<n;k++){let m=pickMove(ply,k,n),i=from(m),j=to(m),king=i<N&&Math.abs(a[i])===3,u=apply(s,i,j,promoted(m)),p=goal&&king&&!!(B[j]&target[s]);let v=-neg(1-s,0,p,-beta,-alpha,ply+1,qleft-1);undo(s,i,j,u);if(v>best)best=v;if(v>alpha)alpha=v;if(alpha>=beta)break;}return best;
+  }
+  let h=hash^(s?sideZ:0)^(pend?pendZ:0),l=lock^(s?sideZ2:0)^(pend?pendZ2:0),slot=(h^(h>>>16))&mask,tt=-1,orig=alpha,repeatStart=repeatCounter;
+  if(tf[slot]&&tk[slot]===h&&tl[slot]===l){tt=tm[slot]-1;if(td[slot]>=d){let v=normRead(tv[slot],ply),f=tf[slot];if(f===1||f===2&&v>=beta||f===3&&v<=alpha)return v;}}
+  let n=generate(s,ply),best=-INF,bm=-1;if(!n)return -MATE+ply;orderMoves(s,ply,n,tt);
+  for(let k=0;k<n;k++){let m=pickMove(ply,k,n),i=from(m),j=to(m),t=i<N?Math.abs(a[i]):i-dropBase,c=a[j],u=apply(s,i,j,promoted(m)),p=goal&&t===3&&!!(B[j]&target[s]);let v;
+   if(k===0)v=-neg(1-s,d-1,p,-beta,-alpha,ply+1);else{v=-neg(1-s,d-1,p,-alpha-1,-alpha,ply+1);if(v>alpha&&v<beta)v=-neg(1-s,d-1,p,-beta,-alpha,ply+1);}undo(s,i,j,u);if(v>best){best=v;bm=m;}if(v>alpha)alpha=v;if(alpha>=beta){if(!c){kill[ply]=m+1;hist[s*moveRange+m]=Math.min(9000,hist[s*moveRange+m]+d*d*4);}break;}
+  }
+  if(repeatCounter===repeatStart){tk[slot]=h;tl[slot]=l;td[slot]=d;tv[slot]=normStore(best,ply);tf[slot]=best<=orig?3:best>=beta?2:1;tm[slot]=bm+1;}return best;
+ }
+ function moveValue(s,m,d,pend,ply=0,qleft=3){let i=from(m),j=to(m),t=i<N?Math.abs(a[i]):i-dropBase;if(Math.abs(a[j])===3)return MATE-ply-1;if(pend)return -MATE+ply+1;pathHash[ply]=hash^(s?sideZ:0)^(pend?pendZ:0);pathLock[ply]=lock^(s?sideZ2:0)^(pend?pendZ2:0);let u=apply(s,i,j,promoted(m)),p=goal&&t===3&&!!(B[j]&target[s]);let v=-neg(1-s,d-1,p,-INF,INF,ply+1,qleft);undo(s,i,j,u);return v;}
+ function all(s){let n=generate(s,0);return Array.from(list[0].subarray(0,n));}
+ const util=v=>v>29000?1-.0015*(MATE-v):v<-29000?-1+.0015*(MATE+v):.86*Math.tanh(v/(reuse?680:500));
+ init(worlds[0]);const roots=all(1);if(!roots.length)return {move:null};
+ function sampleWorlds(limit){
+  if(worlds.length<=limit)return worlds.map((w,i)=>({w,wt:weights[i]}));
+  let out=new Map(),acc=weights[0],k=0;
+  for(let j=0;j<limit;j++){let x=(j+.5)/limit;while(acc<x&&k<weights.length-1)acc+=weights[++k];out.set(k,(out.get(k)||0)+1/limit);}
+  return [...out].map(([i,wt])=>({w:worlds[i],wt}));
+ }
+ // Stratify by the possible king square. A plausible but low-weight location
+ // must not disappear just because hypotheses happen to be stored together.
+ function kingSample(limit){
+  if(worlds.length<=limit)return worlds.map((w,i)=>({w,wt:weights[i]}));
+  const groups=new Map();
+  for(let i=0;i<worlds.length;i++){
+   const key=worlds[i].a.indexOf(-3);let group=groups.get(key);
+   if(!group){group={ids:[],mass:0,n:1};groups.set(key,group);}
+   group.ids.push(i);group.mass+=weights[i];
+  }
+  const gs=[...groups.values()];limit=Math.max(limit,gs.length);
+  let spare=limit-gs.length;
+  for(let g of gs){const n=Math.floor(spare*g.mass);g.n+=n;}
+  let assigned=gs.reduce((n,g)=>n+g.n,0);
+  while(assigned<limit){let best=gs[0];for(let g of gs)if(g.mass/g.n>best.mass/best.n)best=g;best.n++;assigned++;}
+  const chosen=new Map();
+  for(let g of gs){
+   let at=0,acc=weights[g.ids[0]],mass=g.mass||1;
+   for(let j=0;j<g.n;j++){
+    const quantile=(j+.5)*mass/g.n;
+    while(acc<quantile&&at<g.ids.length-1)acc+=weights[g.ids[++at]];
+    const i=g.ids[at];chosen.set(i,(chosen.get(i)||0)+g.mass/g.n);
+   }
+  }
+  return [...chosen].map(([i,wt])=>({w:worlds[i],wt}));
+ }
+ let rank=roots.map(m=>({m,extra:0,gap:0,v:0,mean:0,immediate:0,instantWin:0,anyLoss:false,allWin:true,rep:publicVisits&&publicVisits[m%FLAG]||0}));
+ let completed=0,checked=0,safetyMass=0;
+ const ownKing=worlds[0].a.indexOf(3);
+ const safety=worlds.length<=12000?worlds.map((w,i)=>({w,wt:weights[i]})):kingSample(12000);
+ for(let k=safety.length-1;k>0;k--){const j=(rng()>>>0)%(k+1);[safety[k],safety[j]]=[safety[j],safety[k]];}
+ // Legacy pieces are short-range, so subtract the captured attacker. For
+ // lance positions apply/undo each move to account for newly opened rays.
+ const quickStop=start+Math.min(600,Math.max(20,budget*.18));
+ for(let q of safety){
+  const attacks=new Uint8Array(N),src=q.w.a;if(RANGE)init(q.w);
+  if(!RANGE)for(let i=0;i<N;i++)if(src[i]<0){let mask=adj[0][-src[i]][i];while(mask){const j=ix(mask);mask&=mask-1;attacks[j]++;}}
+  for(let r of rank){
+   const i=from(r.m),j=to(r.m),c=src[j],king=i<N&&src[i]===3,k=king?j:ownKing;
+   if(c===-3){r.instantWin+=q.wt;continue;}
+   if(pending){r.allWin=false;r.anyLoss=true;r.immediate+=q.wt;continue;}
+   let danger;if(RANGE){const u=apply(1,i,j,promoted(r.m));danger=!!attacked(0,k);undo(1,i,j,u);}else danger=attacks[k]-(c<0&&adj[0][-c][j]&B[k]?1:0)>0;
+   if(danger){r.anyLoss=true;r.allWin=false;r.immediate+=q.wt;}
+   else if(goal&&king&&(B[j]&target[1]))r.instantWin+=q.wt;
+   else r.allWin=false;
+  }
+  checked++;safetyMass+=q.wt;
+  if(checked>=Math.min(8,safety.length)&&now()>quickStop)break;
+ }
+ const safetyExact=checked===worlds.length&&worlds.length<=12000;
+ for(let r of rank){r.immediate/=safetyMass||1;r.instantWin/=safetyMass||1;}
+ function output(best,reason){
+  const answer={move:decode(best.m),depth:completed,nodes,worlds:worlds.length,safetyWorlds:checked,safetyExact,
+   elapsed:Math.round(now()-start),risk:best.immediate,informationSearch:informationComplete};
+  if(reason)answer.reason=reason;
+  if(input.diagnostics)answer.diagnostics={sampleWorlds:sample.length,informationWorlds:informationWorldCount,
+   roots:rank.map(r=>({move:decode(r.m),score:r.v,mean:r.mean,risk:r.immediate,instantWin:r.instantWin,
+    anyLoss:r.anyLoss,fusionGap:r.gap,commonValue:r.commonValue,scoutGain:r.scoutGain||0,depth:r.depth||0,bound:!!r.bound,repeat:r.rep}))};
+  return answer;
+ }
+ let informationComplete=false,informationWorldCount=0;
+ const sample=kingSample(level===3?40:level===2?24:12);
+ const proven=rank.find(r=>safetyExact&&r.allWin);
+ if(proven)return output(proven,'forced win');
+ if(pending){rank.sort((a,b)=>b.instantWin-a.instantWin);return output(rank[0]);}
+
+ // Public-information terms break close positional ties. A material gain or a
+ // king-saving move cannot be outweighed merely by hiding a piece's identity.
+ let ownView=publicAI;
+ if(publicAI.length>512){
+  const sum=publicAI.reduce((a,h)=>a+h.w,0)||1;let k=0,acc=publicAI[0].w/sum,out=new Map();
+  for(let j=0;j<512;j++){const x=(j+.5)/512;while(acc<x&&k<publicAI.length-1)acc+=publicAI[++k].w/sum;out.set(k,(out.get(k)||0)+1/512);}
+  ownView=[...out].map(([i,w])=>({a:publicAI[i].a,w}));
+ }
+ function entropyKing(hs){
+  const counts=new Float64Array(N);let mass=0,value=0;
+  for(let h of hs){const k=h.a.indexOf(3);if(k>=0){counts[k]+=h.w;mass+=h.w;}}
+  if(mass)for(let n of counts)if(n)value-=n/mass*Math.log2(n/mass);
+  return value;
+ }
+ const entropy=entropyKing(ownView),infoSample=kingSample(96);
+ // Revealed neighbour identities are observations, not hidden truth. Work out
+ // their expected joint information (and king-location information), conditional
+ // on the captured type already being learned. The same destination gives the
+ // same reconnaissance for every legal mover or drop, so cache per square.
+ const scoutEnabled=input.scout===true,scoutCache=new Map();
+ function scoutSignature(board,j){
+  if(!scoutEnabled)return '';
+  let out='',q=adj[1][3][j];
+  while(q){const k=ix(q);q&=q-1;if(board[k]<0)out+=k+':'+(-board[k])+',';}
+  return out;
+ }
+ function uncertainty(masses){let total=0;for(const w of masses.values())total+=w;let h=0;
+  if(total>0)for(const w of masses.values())if(w>0)h-=w*Math.log2(w/total);return h;
+ }
+ function scoutValue(j){
+  if(!scoutEnabled)return 0;
+  if(scoutCache.has(j))return scoutCache.get(j);
+  const captures=new Map(),observations=new Map(),captureKings=new Map(),observationKings=new Map();
+  const add=(m,k,w)=>m.set(k,(m.get(k)||0)+w);
+  const nested=(m,k,king,w)=>{if(!m.has(k))m.set(k,new Map());add(m.get(k),king,w);};
+  for(const q of infoSample){
+   const board=q.w.a,c=Math.min(0,board[j]),key=c+'|'+scoutSignature(board,j),king=board.indexOf(-3);
+   add(captures,c,q.wt);add(observations,key,q.wt);
+   nested(captureKings,c,king,q.wt);nested(observationKings,key,king,q.wt);
+  }
+  let gain=Math.max(0,uncertainty(observations)-uncertainty(captures)),kingGain=0;
+  for(const m of captureKings.values())kingGain+=uncertainty(m);
+  for(const m of observationKings.values())kingGain-=uncertainty(m);
+  // A modest heuristic, bounded so learning a type cannot by itself justify
+  // throwing away a healthy king or a major piece. Known identities give zero.
+  const value=Math.min(.12,(level===3?.035:.025)*Math.max(0,kingGain)+(level===3?.012:.009)*gain);
+  scoutCache.set(j,value);return value;
+ }
+ for(let r of rank){
+  const i=from(r.m),j=to(r.m);let conceal=0,info=0;
+  if(i<N&&ownView.length){
+   const after=ownView.filter(h=>h.a[i]&&(adj[1][h.a[i]][i]&B[j])&&(!goal||row[j]!==lastRow||(h.a[i]===3)===(worlds[0].a[i]===3)));
+   if(after.length)conceal=entropyKing(after)-entropy;
+  }
+  if(worlds[0].a[j]<0){
+   const probabilities=Array(STRIDE).fill(0);for(let q of infoSample)probabilities[-q.w.a[j]]+=q.wt;
+   for(let p of probabilities)if(p)info-=p*Math.log2(p);
+  }
+  r.scoutGain=scoutValue(j);
+  r.extra=(level===3?.012:.005)*conceal+(level===3?.008:.003)*info+r.scoutGain;
+ }
+ function rootScore(mean,r,loss=0){
+  // Repetition is a useful resource while defending. Penalize it only when the
+  // estimated continuation is favorable; never turn a saving draw into a loss.
+  const repetition=r.rep?Math.max(0,mean-.03)*Math.min(.25,.045*r.rep):0;
+  return mean+r.extra-r.gap-(level===3?.32:.18)*r.immediate-.035*loss-repetition;
+ }
+ // Always produce a legal, reasonably evaluated fallback before deeper work.
+ const fallback=kingSample(level===1?8:12);
+ for(let r of rank){
+  let mean=0;
+  for(let q of fallback){
+   init(q.w);const i=from(r.m),j=to(r.m),t=i<N?Math.abs(a[i]):i-dropBase;
+   if(a[j]===-3){mean+=q.wt;continue;}
+   apply(1,i,j,promoted(r.m));
+   if(attacked(0,ix(bb[STRIDE+3])))mean-=q.wt;
+   else if(goal&&t===3&&(B[j]&target[1])||!canMove(0))mean+=q.wt;
+   else mean+=q.wt*util(evalPos(1));
+  }
+  r.mean=mean;r.v=rootScore(mean,r);r.depth=0;
+ }
+ rank.sort((a,b)=>b.v-a.v);
+
+ // Information-set continuation: after the same observed opposing move and
+ // capture, all compatible worlds must use ONE common AI response. The gap
+ // from choosing a different response in each world measures clairvoyance.
+ // This bounded round runs for every root, before spending time on deeper
+ // deterministic searches, instead of a late correction to just three roots.
+ function informationRound(){
+  const selected=kingSample(Math.max(8,Math.min(20,Math.floor(360/roots.length))));
+  const results=[];
+  for(let root of rank){
+   if(now()>stop)throw TIME;
+   const groups=new Map();let terminal=0;
+   for(let q of selected){
+    init(q.w);const i=from(root.m),j=to(root.m),c=a[j],type=i<N?Math.abs(a[i]):i-dropBase;
+    if(c===-3){terminal+=q.wt;continue;}
+    apply(1,i,j,promoted(root.m));const arrival=goal&&type===3&&!!(B[j]&target[1]);
+    const seen=scoutSignature(a,j);
+    const position=snapshot(),replies=all(0);
+    if(!replies.length){terminal+=q.wt;continue;}
+    const ranked=[];
+    for(let move of replies){
+     if(now()>stop)throw TIME;
+     init(position);ranked.push({move,value:util(moveValue(0,move,1,arrival,0,0))});
+    }
+    ranked.sort((a,b)=>b.value-a.value);
+    const plausible=ranked.slice(0,3),probs=plausible.map(z=>Math.exp(7*(z.value-plausible[0].value))),normal=probs.reduce((a,b)=>a+b,0);
+    for(let k=0;k<plausible.length;k++){
+     init(position);const move=plausible[k].move,srcFrom=from(move),srcTo=to(move),w=q.wt*probs[k]/normal;
+     if(a[srcTo]===3){terminal-=w;continue;}
+     if(arrival){terminal+=w;continue;}
+     const king=srcFrom<N&&a[srcFrom]===-3;apply(0,srcFrom,srcTo,promoted(move));
+     const pend=goal&&king&&!!(B[srcTo]&target[0]);
+     // Drop type and promotion stay secret; only destination/movement,
+     // captured type and a king's actual arrival are observable.
+     const checkSignal=input.checkNotice?(':'+Number(!!attacked(0,ix(bb[STRIDE+3])))):'';
+     const key=c+':'+(srcFrom>=N?'d'+srcTo:move%FLAG)+':'+Number(pend)+'|'+seen+checkSignal;
+     let group=groups.get(key);if(!group){group=[];groups.set(key,group);}
+     group.push({src:snapshot(),w,pend});
+    }
+   }
+   let clair=terminal,common=terminal;
+   for(let group of groups.values()){
+    init(group[0].src);const actions=all(1);
+    if(!actions.length){const mass=group.reduce((n,x)=>n+x.w,0);clair-=mass;common-=mass;continue;}
+    const totals=new Float64Array(actions.length);
+    for(let q of group){
+     let best=-Infinity;
+     for(let k=0;k<actions.length;k++){
+      if(now()>stop)throw TIME;
+      init(q.src);const value=util(moveValue(1,actions[k],1,q.pend,0,0));
+      totals[k]+=q.w*value;best=Math.max(best,value);
+     }
+     clair+=q.w*best;
+    }
+    common+=Math.max(...totals);
+   }
+   results.push({m:root.m,gap:Math.max(0,clair-common),commonValue:common});
+  }
+  for(let r of rank){const result=results.find(x=>x.m===r.m);r.gap=result.gap;r.commonValue=result.commonValue;r.v=rootScore(r.mean,r,r.loss||0);}
+  informationComplete=true;informationWorldCount=selected.length;
+  rank.sort((a,b)=>b.v-a.v);
+ }
+ function aggregate(r,d,bestScore){
+  let mean=0,loss=0,win=0,mass=0;
+  for(let q of sample){
+   init(q.w);const value=moveValue(1,r.m,d,false);mean+=q.wt*util(value);mass+=q.wt;
+   if(value<-29000)loss+=q.wt;if(value>29000)win+=q.wt;
+   // A genuine probability bound, not a beam: even wins in every remaining
+   // world cannot catch the incumbent. This move returns at the next depth.
+   const upper=rootScore(mean+Math.max(0,1-mass),r,loss);
+   if(mass<1-1e-12&&upper<bestScore-1e-9)return {...r,v:upper,mean:mean+Math.max(0,1-mass),loss,win,depth:d,bound:true};
+  }
+  return {...r,v:rootScore(mean,r,loss),mean,loss,win,depth:d,bound:false};
+ }
+ let informationTried=false;
+ const maxDepth=Number.isInteger(input.maxDepth)?Math.max(1,Math.min(16,input.maxDepth)):(level===3?12:level===2?8:4);
+ stop=deadline;
+ for(let d=1;d<=maxDepth;d++){
+  const next=[];let bestScore=-Infinity,bestSafe=-Infinity;
+  try{
+   for(let r of rank){if(now()>stop)throw TIME;const evaluated=aggregate(r,d,r.anyLoss?bestScore:bestSafe);next.push(evaluated);if(!evaluated.bound){bestScore=Math.max(bestScore,evaluated.v);if(!r.anyLoss)bestSafe=Math.max(bestSafe,evaluated.v);}}
+  }catch(e){if(e!==TIME)throw e;break;}
+  next.sort((a,b)=>b.v-a.v);rank=next;completed=d;
+  if(level===3&&worlds.length>1&&!informationTried&&d>=2&&now()<start+budget*.55){
+   informationTried=true;const infoStop=Math.min(deadline-15,Math.max(now()+10,start+budget*.52));
+   stop=infoStop;
+   try{informationRound();}catch(e){if(e!==TIME)throw e;}
+   stop=deadline;
+  }
+  if(worlds.length===1&&rank[0].win>1-1e-10&&d>=4)break;
+ }
+ // An avoidable immediate loss is not a fair price for a small positional
+ // gain. Preserve genuine high-probability capture gambles, and do not forbid
+ // risks when every safe line is already evaluated as losing.
+ // Bound-only values are ordering hints, never actionable scores. A completed
+ // information round can change score order, so select among exact roots.
+ let best=rank.find(r=>!r.bound)||rank[0];
+ if(level===3&&best.anyLoss&&best.instantWin<Math.max(.60,3*best.immediate)){
+  const safe=rank.find(r=>!r.anyLoss&&!r.bound);
+  if(safe&&safe.mean>-.82)best=safe;
+ }
+ return output(best);
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = {expertEngine};
+
+</script>
+<script>
+/* 伏駒将棋 Ver.12 — browser UI; rules and concealed information live in FuseGame. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const names = ['', '歩', '金', '王', 'と', '銀', '桂', '香', '成銀', '成桂', '成香'];
+  const storageKey = 'fusegoma-v11-game';
+  const previousStorageKeys = ['fusegoma-v10-game', 'fusegoma-v9-game', 'fusegoma-v8-game', 'fusegoma-v7-game'];
+  const placementTypes = () => [3, 2, 5, 6, 7, 1].filter(t => game.stock.includes(t));
+  const handTypes = () => [2, 5, 6, 7, 1].filter(t => game.stock.includes(t));
+  const handDescription = h => handTypes().map(t => names[t] + (h[t] || 0)).join(' ');
+  const settingIds = ['rows', 'pawnCount', 'level', 'first', 'reuse', 'promotion', 'try', 'scout'];
+  let game, selected = null, choice = 3, showEnd = false, promotionMove = null;
+  let worker = null, blobURL = null, timer = null, watchdog = null, epoch = 0;
+  let aiBusy = false, aiMessage = '', storageAvailable = true, saved = false;
+
+  function readOptions() {
+    return { rows: Number($('rows').value), pawnCount: Number($('pawnCount').value),
+      level: Number($('level').value), first: $('first').value === 'r' ? 'r' : Number($('first').value),
+      reuse: $('reuse').checked, promotion: $('promotion').checked, goal: $('try').checked, scout: $('scout').checked };
+  }
+  function syncSettings() {
+    $('rows').value = String(game.rows); $('pawnCount').value = String(game.pawnCount);
+    $('level').value = String(game.level); $('first').value = String(game.first);
+    $('reuse').checked = game.reuse; $('promotion').checked = game.promotion; $('try').checked = game.goal; $('scout').checked = game.scout;
+  }
+  function notice(text) {
+    $('saveNotice').textContent = text; $('saveNotice').hidden = !text;
+  }
+  function saveGame() {
+    if (!game) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ version: 11, game: game.toJSON(true), choice, savedAt: Date.now() }));
+      saved = true; storageAvailable = true;
+    } catch (_) { storageAvailable = false; }
+    $('autosaveStatus').textContent = storageAvailable ? (saved ? '保存済み' : '自動保存') : 'この表示では保存できません';
+  }
+  function stopWorker() {
+    if (worker) { worker.terminate(); worker = null; }
+    if (blobURL) { URL.revokeObjectURL(blobURL); blobURL = null; }
+    if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+  }
+  function cancelAI() {
+    epoch++; stopWorker(); if (timer) clearTimeout(timer); timer = null; aiBusy = false;
+  }
+  function freshGame(message) {
+    cancelAI(); const options=readOptions(); if(game?.handStride<8)options.scout=false; game = new FuseGame({...options,pieceSet:'range-promote'}); syncSettings(); selected = null; choice = 3; showEnd = false; aiMessage = '';
+    $('retryAI').hidden = true; notice(message || ''); saveGame(); render();
+  }
+  function doMove(move) {
+    if (!game.play(move)) return false;
+    selected = null; notice(''); saveGame(); render();
+    if (game.phase === 'play' && game.turn === 1) scheduleAI();
+    return true;
+  }
+  function tap(i) {
+    if (game.phase === 'setup') {
+      if (i < game.N - 10) return;
+      if (game.b[i] != null) { choice = game.pieces[game.b[i]].t; game.removeSetup(i); }
+      else if (game.remaining(choice) > 0) {
+        game.placeSetup(i, choice);
+        if (!game.remaining(choice)) choice = placementTypes().find(t => game.remaining(t) > 0) || choice;
+      }
+      saveGame(); render(); return;
+    }
+    if (game.phase !== 'play' || game.turn !== 0 || aiBusy) return;
+    const id = game.b[i];
+    if (id != null && game.pieces[id].s === 0) { selected = selected === i ? null : i; render(); return; }
+    if (selected !== null && game.moves(0).some(m => m[0] === selected && m[1] === i)) {
+      const choices=game.moves(0).filter(m=>m[0]===selected&&m[1]===i);
+      if(choices.length>1){
+        const t=game.pieces[game.b[selected]].t;
+        promotionMove=[selected,i];
+        $('promotionQuestion').textContent=names[t]+'を'+names[game.promotionType(t)]+'にしますか？';
+        $('promoteYes').textContent='成る（'+names[game.promotionType(t)]+'）';
+        const dialog=$('promotionDialog');
+        if(typeof dialog.showModal==='function')dialog.showModal();
+        else { const yes=window.confirm($('promotionQuestion').textContent+'（OK：成る、キャンセル：成らない）');const m=promotionMove;promotionMove=null;doMove(yes?[...m,1]:m); }
+      } else doMove(choices[0]);
+    }
+    else { selected = null; render(); }
+  }
+  function chooseHand(t) {
+    const from = game.N - 1 + t;
+    selected = selected === from ? null : from; render();
+  }
+  function scheduleAI() {
+    if (game.phase !== 'play' || game.turn !== 1 || aiBusy) return;
+    const currentEpoch = epoch;
+    aiBusy = true; $('retryAI').hidden = true;
+    aiMessage = game.level === 3 ? '複数の正体を想定して思考中…（目安11秒）' : 'AIが思考中…'; render();
+    timer = setTimeout(function () {
+      timer = null;
+      if (currentEpoch !== epoch || game.phase !== 'play' || game.turn !== 1) return;
+      let input;
+      try { input = game.makeExpertInput({checkNotice:true}); } catch (err) { fail(err); return; }
+      if (!input) { fail(new Error('No consistent hypotheses')); return; }
+      let completed = false;
+      function fail(err) {
+        if (currentEpoch !== epoch) return;
+        stopWorker(); aiBusy = false; aiMessage = 'AIの計算を完了できませんでした。「AIの思考を再開」を押してください。';
+        $('retryAI').hidden = false; console.error('AI computation failed', err); render();
+      }
+      function done(answer, compatibility) {
+        if (completed || currentEpoch !== epoch || game.phase !== 'play' || game.turn !== 1) return;
+        const m = answer && answer.move;
+        if (!m || !game.moves(1).some(x => x[0] === m[0] && x[1] === m[1] && (x[2]||0)===(m[2]||0))) { fail(new Error('Invalid AI move')); return; }
+        completed = true; stopWorker(); aiBusy = false;
+        const seconds = Number.isFinite(answer.elapsed) ? (answer.elapsed / 1000).toFixed(1) : '?';
+        aiMessage = compatibility ? 'AI：互換モードで思考（計算時間を短縮）' : answer.reason === 'forced win'
+          ? 'AI：現在の候補すべてで勝ちにつながる手を選択'
+          : 'AI：探索 ' + (answer.depth || 0) + ' 手先 · ' + (answer.worlds || input.worlds.length) + ' 候補 · ' + seconds + ' 秒';
+        doMove(m);
+      }
+      function compatibility() {
+        if (completed || currentEpoch !== epoch) return;
+        stopWorker();
+        // Workers are normally available in Safari. Keep the UI responsive if the container disallows them.
+        setTimeout(function () {
+          if (completed || currentEpoch !== epoch) return;
+          try { done(expertEngine(Object.assign({}, input, { budget: 450 })), true); }
+          catch (err) { fail(err); }
+        }, 30);
+      }
+      function attach(w, retryBlob) {
+        worker = w;
+        worker.onmessage = ev => {
+          if (ev.data && !ev.data.error) done(ev.data, false);
+          else compatibility();
+        };
+        worker.onerror = ev => {
+          ev.preventDefault();
+          if (currentEpoch !== epoch || completed) return;
+          stopWorker(); if (retryBlob) launchBlob(); else compatibility();
+        };
+        watchdog = setTimeout(compatibility, 30000);
+        worker.postMessage(input);
+      }
+      function launchBlob() {
+        if (currentEpoch !== epoch || completed) return;
+        stopWorker();
+        try {
+          const body = 'self.onmessage=function(e){try{self.postMessage((' + expertEngine.toString() + ')(e.data));}catch(err){self.postMessage({error:String(err)});}}';
+          blobURL = URL.createObjectURL(new Blob([body], { type: 'text/javascript' }));
+          attach(new Worker(blobURL), false);
+        } catch (_) { compatibility(); }
+      }
+      try {
+        if (document.documentElement.dataset.standalone !== 'true' && (location.protocol === 'https:' || location.protocol === 'http:')) attach(new Worker(new URL(document.documentElement.dataset.worker || 'ai-worker.js', location.href)), true);
+        else launchBlob();
+      } catch (_) { launchBlob(); }
+    }, 70);
+  }
+
+  function render() {
+    const setup = game.phase === 'setup', end = game.phase === 'end', humanTurn = game.phase === 'play' && game.turn === 0;
+    const checked=humanTurn && game.isInCheck(0);
+    const stockCount = game.stock.length, placed = Object.values(game.pieces).filter(p => p.s === 0).length;
+    const legal = selected !== null && humanTurn ? game.moves(0).filter(m => m[0] === selected).map(m => m[1]) : [];
+    const board = $('board'); board.className = 'board rows' + game.rows; board.textContent = '';
+    board.setAttribute('aria-label', '将棋盤 縦' + game.rows + '段 横5列');
+    for (let i = 0; i < game.N; i++) {
+      const el = document.createElement('button'), id = game.b[i];
+      el.type = 'button'; el.dataset.square = String(i);
+      el.className = 'sq' + (i < 10 || i >= game.N - 10 ? ' home' : '') + (setup && i >= game.N - 10 ? ' setupCell' : '')
+        + (selected === i ? ' sel' : '') + (legal.includes(i) ? ' legal' : '') + (game.last.includes(i) ? ' last' : '') + (id != null ? ' occupied' : '');
+      let label = game.coord(i) + ' 空きマス';
+      if (id != null) {
+        const p = game.pieces[id], possibilities = setup ? [] : game.possible(p.s, id);
+        const visible = p.s === 0 || (end && showEnd) || possibilities.length === 1;
+        const shown = p.s === 0 || (end && showEnd) ? p.t : possibilities[0];
+        const piece = document.createElement('span');
+        piece.className = 'piece' + (p.s === 1 ? ' enemy' : '') + (visible && (shown===4||shown>=8) ? ' promoted' : '') + (visible&&shown>=8?' longName':'') + (!visible ? ' hiddenPiece' : '');
+        piece.textContent = visible ? names[shown] : '？'; piece.setAttribute('aria-hidden', 'true'); el.appendChild(piece);
+        label = game.coord(i) + ' ' + (p.s === 0 ? '自分の' : '相手の') + (visible ? names[shown] : '伏せ駒');
+        if(checked && p.s===0 && p.t===3){el.classList.add('checkedKing');label+='（王手）';}
+        if (!setup && p.s === 0 && possibilities.length === 1) {
+          const mark = document.createElement('span'); mark.className = 'knownMark'; mark.setAttribute('aria-hidden', 'true'); el.appendChild(mark);
+          label += '（相手に種類が確定）';
+        }
+      }
+      if (legal.includes(i)) label += '、移動できます';
+      el.setAttribute('aria-label', label);
+      el.disabled = setup ? i < game.N - 10 : !humanTurn;
+      el.addEventListener('click', () => tap(i)); board.appendChild(el);
+    }
+    $('setup').hidden = !setup;
+    for (const id of settingIds) $(id).disabled = !setup;
+    $('start').disabled = !setup || placed !== stockCount;
+    $('start').textContent = placed === stockCount ? '対局開始' : 'あと' + (stockCount - placed) + '枚';
+    $('reveal').hidden = !end; $('reveal').textContent = showEnd ? '伏せ駒に戻す' : '全駒を確認';
+    $('boardSummary').textContent = '縦' + game.rows + ' × 横5 · 王1 ' + (game.pieceSet === 'double-gold' ? '金2' : '金1 銀1') + (game.handStride>=8?' 桂1 香1':'') + ' 歩' + game.pawnCount;
+    $('turnCount').textContent = setup ? '配置中' : game.history.length + '手';
+    $('status').className = 'status' + (aiBusy ? ' thinking' : '') + (end ? ' ended' : '') + (checked?' checkWarning':'');
+    $('status').textContent = setup ? (placed === stockCount ? '配置できました。対局を始めましょう。' : '下2段に配置：あと' + (stockCount - placed) + '枚')
+      : end ? game.result : (game.turn === 0 ? (checked?'王手！ 王を守ってください':'あなたの手番です') : 'AIが考えています') + (game.pending !== null ? ' ／ 王が最奥に到達！' : '');
+    $('selectionHint').textContent = setup ? '下2段が配置エリアです' : selected !== null ? (selected >= game.N ? '印のある空きマスに打てます' : '印のあるマスに動けます') : end ? '終局' : '自分の駒をタップ';
+    $('aiStats').textContent = aiMessage;
+    // Both players know which of their own pieces were detected. Only actual
+    // scouting observations (and deductions on the board) are displayed.
+    const recentScout = game.history.slice(-2).filter(line => line.includes('／偵察：')).map(line =>
+      (line.startsWith('▲') ? 'あなたが発見：' : 'AIに判明：') + line.split('／偵察：')[1]);
+    $('scoutStatus').hidden = setup || !game.scout || !recentScout.length;
+    $('scoutStatus').textContent = recentScout.join(' ／ ');
+    $('settingsBadge').textContent = setup ? '次の一局をつくる' : '対局中は固定';
+    $('settingsHint').textContent = setup ? (!game.optionalPromotion ? '旧ルールの配置です。「新しい対局」で成りを選べます。' : '王・金・銀・桂・香が各1枚。盤サイズや歩の枚数を変えると配置をやり直します。') : '変更する場合は「新しい対局」を押してください。';
+    $('palette').classList.toggle('rangePalette', game.handStride>=8); $('palette').textContent = '';
+    if (setup) for (const t of placementTypes()) {
+      const button = document.createElement('button'); button.type = 'button'; button.className = choice === t ? 'chosen' : '';
+      button.innerHTML = '<span class="pieceName">' + names[t] + '</span><span class="pieceCount">× ' + game.remaining(t) + '</span>';
+      button.disabled = game.remaining(t) <= 0; button.setAttribute('aria-pressed', String(choice === t));
+      button.setAttribute('aria-label', names[t] + ' 残り' + game.remaining(t) + '枚を配置');
+      button.addEventListener('click', () => { choice = t; render(); }); $('palette').appendChild(button);
+    }
+    $('handPanel').hidden = setup || !game.reuse;
+    $('handButtons').classList.toggle('rangeHand', game.handStride>=8); $('handButtons').textContent = '';
+    if (!setup && game.reuse) for (const t of handTypes()) {
+      const button = document.createElement('button'), from = game.N - 1 + t;
+      button.type = 'button'; button.innerHTML = '<span class="pieceName">' + names[t] + '</span><span>× ' + game.hands[0][t] + '</span>';
+      button.className = selected === from ? 'chosen' : '';
+      button.disabled = !humanTurn || !game.hands[0][t] || !game.moves(0).some(m => m[0] === from);
+      button.setAttribute('aria-pressed', String(selected === from)); button.setAttribute('aria-label', '持ち駒の' + names[t] + ' ' + game.hands[0][t] + '枚');
+      button.addEventListener('click', () => chooseHand(t)); $('handButtons').appendChild(button);
+    }
+    let aiHandText = setup ? '王も伏せ駒' : game.reuse ? '持ち駒 ' + game.totalHand(1) + '枚' : '持ち駒なし';
+    if (!setup && game.reuse) {
+      const hs = game.beliefs[1];
+      if (end && showEnd) aiHandText = '持ち駒：' + handDescription(game.hands[1]);
+      else if (hs.length && hs.every(h => handTypes().every(t => h.h[t] === hs[0].h[t]))) aiHandText = '持ち駒：' + handDescription(hs[0].h);
+    }
+    $('aiHand').textContent = aiHandText;
+    $('humanCaps').textContent = game.caps[0].join('・') || 'なし'; $('aiCaps').textContent = game.caps[1].join('・') || 'なし';
+    $('logCount').textContent = game.history.length + '手'; $('log').textContent = '';
+    game.history.forEach((line, i) => { const div = document.createElement('div'); div.textContent = (i + 1) + '. ' + line; $('log').appendChild(div); });
+    if (!game.history.length) $('log').textContent = 'まだ対局していません';
+    $('log').scrollTop = $('log').scrollHeight;
+    $('promotionLabel').textContent=game.optionalPromotion?'成りを使う':'歩の成り';
+    $('promotionHelp').textContent=game.optionalPromotion?'歩・銀・桂・香は敵陣2段で成り／不成を選択':'敵陣2段への歩の移動で自動成り';
+    $('ruleSummary').textContent = '持ち駒 ' + (game.reuse ? 'ON' : 'OFF') + ' ／ '+(game.optionalPromotion?'成り':'歩成り')+' ' + (game.promotion ? 'ON' : 'OFF') + ' ／ 偵察 ' + (game.scout ? 'ON' : 'OFF');
+    $('autosaveStatus').textContent = storageAvailable ? (saved ? '保存済み' : '自動保存') : 'この表示では保存できません';
+  }
+
+  function init() {
+    game = new FuseGame({...readOptions(),pieceSet:'range-promote'});
+    try {
+      const raw = localStorage.getItem(storageKey) || previousStorageKeys.map(key => localStorage.getItem(key)).find(Boolean);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if ([7, 8, 9, 10, 11].includes(data.version) && data.game) {
+          game = FuseGame.fromJSON(data.game); choice = [1, 2, 3, 5, 6, 7].includes(data.choice) ? data.choice : 3;
+
+          if (game.phase === 'setup' && game.remaining(choice) <= 0) choice = placementTypes().find(t => game.remaining(t) > 0) || 3;
+          saved = true; notice(!game.optionalPromotion ? '前回の対局は旧ルールのままです。「新しい対局」で歩・銀・桂・香の成りを選択できます。' : game.phase === 'play' ? '前回の対局を再開しました。' : '');
+        }
+      }
+    } catch (err) {
+      if (err && err.name === 'SecurityError') storageAvailable = false;
+      else { game = new FuseGame({...readOptions(),pieceSet:'range-promote'}); notice('前回の保存を読み込めなかったため、新しい配置から始めます。'); }
+    }
+    syncSettings();
+    $('randomSetup').addEventListener('click', () => { game.randomSetup(); selected = null; saveGame(); render(); });
+    $('clearSetup').addEventListener('click', () => { game.clearSetup(); choice = 3; saveGame(); render(); });
+    $('start').addEventListener('click', () => {
+      if (!game.start(readOptions().first)) return;
+      selected = null; notice(''); saveGame(); render(); if (game.turn === 1) scheduleAI();
+    });
+    $('newGame').addEventListener('click', () => {
+      if (game.phase === 'play') {
+        const dialog = $('newGameDialog');
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else if (window.confirm('進行中の対局を終了し、配置からやり直しますか？')) freshGame();
+      } else freshGame();
+    });
+    $('cancelNew').addEventListener('click', () => $('newGameDialog').close());
+    $('confirmNew').addEventListener('click', () => { $('newGameDialog').close(); freshGame(); });
+    for(const [id,promote] of [['promoteYes',true],['promoteNo',false]])$(id).addEventListener('click',()=>{
+      const m=promotionMove;promotionMove=null;$('promotionDialog').close();
+      if(m&&game.phase==='play'&&game.turn===0)doMove(promote?[...m,1]:m);
+    });
+    $('promoteCancel').addEventListener('click',()=>{promotionMove=null;$('promotionDialog').close();});
+    $('promotionDialog').addEventListener('cancel',()=>{promotionMove=null;});
+    $('reveal').addEventListener('click', () => { showEnd = !showEnd; render(); });
+    $('retryAI').addEventListener('click', () => { cancelAI(); scheduleAI(); });
+    $('settingsJump').addEventListener('click', () => { $('settings').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('settings').focus({ preventScroll: true }); });
+    for (const id of ['rows', 'pawnCount']) $(id).addEventListener('change', () => { if (game.phase === 'setup') freshGame(); });
+    for (const id of ['level', 'first', 'reuse', 'promotion', 'try', 'scout']) $(id).addEventListener('change', () => {
+      if (game.phase !== 'setup') return;
+      Object.assign(game, readOptions()); saveGame(); render();
+    });
+    window.addEventListener('pagehide', saveGame);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+    render(); $('startupNotice').hidden = true;
+    if (game.phase === 'play' && game.turn === 1) scheduleAI();
+  }
+  try { init(); }
+  catch (err) {
+    console.error('Game initialization failed', err);
+    $('startupNotice').hidden = false;
+    $('startupNotice').querySelector('strong').textContent = 'この表示ではゲームを開始できませんでした。';
+  }
+}());
+
+</script>
+</main>
+</body>
+</html>
