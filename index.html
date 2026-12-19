@@ -23,12 +23,13 @@
     .board .piece b{position:relative;z-index:1;font-size:12px;font-weight:700;color:#3d392c}
     .board .hidden:before{background:#767e62;border-color:#666e53}.board .hidden b{color:#fffdf8}
     .feature-body{display:flex;flex-direction:column;justify-content:center;padding:30px 34px}.status{color:var(--accent);font-size:13px;font-weight:600;margin:0 0 6px}
-    h3{font-family:var(--serif);font-size:27px;font-weight:500;letter-spacing:.03em;margin:0 0 10px}.feature-body p:last-child{color:var(--muted);margin:0;max-width:570px}
+    h3{font-family:var(--serif);font-size:27px;font-weight:500;letter-spacing:.03em;margin:0 0 10px}.feature-body p:not(.status){color:var(--muted);margin:0;max-width:570px}
     .topics{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}.topic{border-left:2px solid var(--line);padding-left:18px}.topic h3{font:600 18px/1.5 var(--sans);margin:0 0 12px}.topic p{font-size:14px;color:var(--muted);margin:0;line-height:1.8}
     .about p{color:var(--muted);max-width:720px;margin:0}.about{padding-bottom:70px}
     footer{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding:24px 0 42px;color:var(--muted);font-size:13px}footer a:hover{text-decoration:underline}
     @media(max-width:650px){header,main,footer{width:calc(100% - 36px)}header{min-height:74px;align-items:flex-start;flex-direction:column;justify-content:center;gap:12px;padding:16px 0}.brand{font-size:20px}nav{gap:22px;font-size:13px}.hero{padding:52px 0 56px}h1{font-size:36px}section{padding:30px 0 42px}.feature{grid-template-columns:1fr}.game-visual{border-right:0;border-bottom:1px solid var(--line);min-height:185px}.feature-body{padding:24px 20px}.topics{grid-template-columns:1fr;gap:24px}.about{padding-bottom:44px}footer{align-items:flex-start;flex-wrap:wrap}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .play-link{align-self:flex-start;display:inline-block;margin-top:22px;padding:10px 20px;border-radius:3px;background:var(--accent);color:var(--white);font-size:15px;font-weight:600}.play-link:hover{background:#2e4d3c}
   </style>
 </head>
 <body id="top">
@@ -57,9 +58,10 @@
           </div>
         </div>
         <div class="feature-body">
-          <p class="status">公開準備中</p>
+          <p class="status">公開中 · Ver.12</p>
           <h3>伏駒将棋</h3>
           <p>駒の正体を隠して戦う、30マスの小さな将棋。相手の手から正体を推理し、駆け引きを楽しむオリジナルゲームです。</p>
+          <a class="play-link" href="./fusegoma/">ゲームを始める</a>
         </div>
       </article>
     </section>
